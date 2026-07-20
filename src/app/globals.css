@@ -1,0 +1,1004 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================
+   FREITAS.CORP — SENIOR-LEVEL BRAND THEME
+   Premium design system with refined tokens,
+   advanced animations, and Apple-inspired polish.
+   ============================================ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  /* Brand palette */
+  --color-fc-black: #111111;
+  --color-fc-red: #CC0000;
+  --color-fc-red-dark: #A00000;
+  --color-fc-red-deep: #880000;
+  --color-fc-white: #FFFFFF;
+  --color-fc-gray: #F5F5F5;
+  --color-fc-gray-warm: #FAFAFA;
+  --color-fc-whatsapp: #25D366;
+  --color-fc-whatsapp-dark: #1EB954;
+  --color-fc-gray-text: #888888;
+  --color-fc-gray-light: #AAAAAA;
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: #FFFFFF;
+  --foreground: #111111;
+  --card: #FFFFFF;
+  --card-foreground: #111111;
+  --popover: #FFFFFF;
+  --popover-foreground: #111111;
+  --primary: #CC0000;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F5F5F5;
+  --secondary-foreground: #111111;
+  --muted: #F5F5F5;
+  --muted-foreground: #888888;
+  --accent: #F5F5F5;
+  --accent-foreground: #111111;
+  --destructive: #CC0000;
+  --border: #E2E2E2;
+  --input: #E2E2E2;
+  --ring: #CC0000;
+
+  /* Easing system — premium cubic-bezier curves */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Shadow system — layered for realism */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+  --shadow-xl: 0 20px 50px -12px rgba(0, 0, 0, 0.12);
+  --shadow-red: 0 8px 30px -4px rgba(204, 0, 0, 0.18);
+  --shadow-red-intense: 0 12px 40px -4px rgba(204, 0, 0, 0.28);
+  --shadow-whatsapp: 0 6px 24px -4px rgba(37, 211, 102, 0.45);
+
+  /* Duration scale */
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --duration-slow: 400ms;
+  --duration-reveal: 700ms;
+  --duration-slow-reveal: 900ms;
+}
+
+/* ============================================
+   BASE STYLES
+   ============================================ */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-fc-white text-fc-black;
+    font-family: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+    overflow-x: hidden;
+  }
+
+  /* Remove spinner from number inputs — cleaner look */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  /* Focus-visible for keyboard navigation */
+  :focus-visible {
+    outline: 2px solid #CC0000;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+}
+
+/* ============================================
+   KEYFRAME ANIMATIONS
+   Premium easing, layered transforms,
+   and cinematic feel.
+   ============================================ */
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.97);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes whatsappPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 14px rgba(37, 211, 102, 0);
+    transform: scale(1.04);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
+    transform: scale(1);
+  }
+}
+
+@keyframes resultSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes lineGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================
+   ANIMATION UTILITIES
+   ============================================ */
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.8s var(--ease-out-expo) forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s var(--ease-out-expo) forwards;
+}
+
+.animate-slide-down {
+  animation: slideDown 0.4s var(--ease-out-expo) forwards;
+}
+
+.animate-whatsapp-pulse {
+  animation: whatsappPulse 2.5s var(--ease-in-out-quart) infinite;
+}
+
+.animate-result-fade-in {
+  animation: resultSlideUp 0.6s var(--ease-out-expo) forwards;
+}
+
+.animate-float {
+  animation: float 4s var(--ease-in-out-quart) infinite;
+}
+
+.animate-line-grow {
+  animation: lineGrow 1s var(--ease-out-quart) forwards;
+  transform-origin: left center;
+}
+
+/* ============================================
+   SECTION REVEAL SYSTEM
+   Staggered children + smooth transitions
+   ============================================ */
+
+.reveal-section {
+  opacity: 0;
+  transform: translateY(40px);
+  filter: blur(2px);
+  transition:
+    opacity var(--duration-slow-reveal) var(--ease-out-expo),
+    transform var(--duration-slow-reveal) var(--ease-out-expo),
+    filter var(--duration-slow-reveal) var(--ease-out-expo);
+}
+
+.reveal-section.section-visible {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+/* Staggered children: each direct child gets increasing delay */
+.stagger-children > .reveal-section:nth-child(1) { transition-delay: 0ms; }
+.stagger-children > .reveal-section:nth-child(2) { transition-delay: 120ms; }
+.stagger-children > .reveal-section:nth-child(3) { transition-delay: 240ms; }
+.stagger-children > .reveal-section:nth-child(4) { transition-delay: 360ms; }
+
+/* ============================================
+   CUSTOM SCROLLBAR
+   Thin, elegant, brand-colored
+   ============================================ */
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(204, 0, 0, 0.25);
+  border-radius: 100px;
+  transition: background var(--duration-normal) ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(204, 0, 0, 0.45);
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(204, 0, 0, 0.25) transparent;
+}
+
+/* ============================================
+   HEADER — GLASS MORPHISM
+   Multi-layer backdrop with subtle border
+   ============================================ */
+
+.header-glass {
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background-color: rgba(17, 17, 17, 0.72);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03),
+              0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+/* ============================================
+   BUTTON SYSTEM
+   Consistent, polished, accessible
+   ============================================ */
+
+.btn-primary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: #CC0000;
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  padding: 1rem 2rem;
+  border-radius: 0.625rem;
+  border: none;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    background-color var(--duration-normal) ease,
+    transform var(--duration-fast) var(--ease-out-expo),
+    box-shadow var(--duration-normal) ease;
+  box-shadow: 0 2px 8px rgba(204, 0, 0, 0.2);
+}
+
+.btn-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%);
+  opacity: 0;
+  transition: opacity var(--duration-normal) ease;
+}
+
+.btn-primary:hover {
+  background: #A00000;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(204, 0, 0, 0.3);
+}
+
+.btn-primary:hover::before {
+  opacity: 1;
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 4px rgba(204, 0, 0, 0.2);
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: transparent;
+  color: #CC0000;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  padding: calc(1rem - 2px) calc(2rem - 2px);
+  border-radius: 0.625rem;
+  border: 2px solid #CC0000;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-normal) ease,
+    color var(--duration-normal) ease,
+    transform var(--duration-fast) var(--ease-out-expo),
+    box-shadow var(--duration-normal) ease;
+}
+
+.btn-outline:hover {
+  background: #CC0000;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(204, 0, 0, 0.2);
+}
+
+.btn-outline:active {
+  transform: translateY(0);
+}
+
+.btn-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: #25D366;
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  padding: 1rem 2rem;
+  border-radius: 0.625rem;
+  border: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-normal) ease,
+    transform var(--duration-fast) var(--ease-out-expo),
+    box-shadow var(--duration-normal) ease;
+  box-shadow: 0 2px 8px rgba(37, 211, 102, 0.25);
+}
+
+.btn-whatsapp:hover {
+  background: #1EB954;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-whatsapp);
+}
+
+.btn-whatsapp:active {
+  transform: translateY(0);
+}
+
+/* White button for dark backgrounds */
+.btn-white {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: #FFFFFF;
+  color: #CC0000;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  padding: 1rem 2rem;
+  border-radius: 0.625rem;
+  border: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-normal) ease,
+    transform var(--duration-fast) var(--ease-out-expo),
+    box-shadow var(--duration-normal) ease;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.btn-white:hover {
+  background: #F5F5F5;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.btn-white:active {
+  transform: translateY(0);
+}
+
+/* ============================================
+   SERVICE CARD
+   Premium hover with gradient border glow
+   ============================================ */
+
+.service-card {
+  position: relative;
+  background: #FFFFFF;
+  border: 1px solid rgba(204, 0, 0, 0.2);
+  border-radius: 0.75rem;
+  padding: 2.5rem;
+  transition:
+    transform var(--duration-slow) var(--ease-out-expo),
+    box-shadow var(--duration-slow) ease,
+    border-color var(--duration-slow) ease;
+}
+
+.service-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 0.8125rem;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(204, 0, 0, 0) 0%,
+    rgba(204, 0, 0, 0.4) 50%,
+    rgba(204, 0, 0, 0) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--duration-slow) ease;
+  pointer-events: none;
+}
+
+.service-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-red);
+  border-color: rgba(204, 0, 0, 0.35);
+}
+
+.service-card:hover::before {
+  opacity: 1;
+}
+
+.service-card .card-icon {
+  transition:
+    transform var(--duration-slow) var(--ease-spring),
+    color var(--duration-normal) ease;
+}
+
+.service-card:hover .card-icon {
+  transform: scale(1.12) rotate(-3deg);
+}
+
+/* ============================================
+   CALCULATOR INPUTS
+   Refined with smooth focus transitions
+   ============================================ */
+
+.calc-input {
+  width: 100%;
+  padding: 1rem 1.25rem;
+  border: 1.5px solid #E2E2E2;
+  border-radius: 0.625rem;
+  font-size: 1rem;
+  color: #111111;
+  background: #FFFFFF;
+  transition:
+    border-color var(--duration-normal) ease,
+    box-shadow var(--duration-normal) ease,
+    background-color var(--duration-normal) ease;
+}
+
+.calc-input::placeholder {
+  color: #AAAAAA;
+  transition: color var(--duration-normal) ease;
+}
+
+.calc-input:hover {
+  border-color: #CCCCCC;
+}
+
+.calc-input:focus {
+  outline: none;
+  border-color: #CC0000;
+  box-shadow: 0 0 0 3px rgba(204, 0, 0, 0.08);
+  background: #FEFEFE;
+}
+
+.calc-input:focus::placeholder {
+  color: #CCCCCC;
+}
+
+/* ============================================
+   RESULT CARD
+   Green accent with refined border
+   ============================================ */
+
+.result-card {
+  border: 1.5px solid rgba(37, 211, 102, 0.35);
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, #FFFFFF 0%, #F8FFF9 100%);
+  box-shadow: 0 4px 16px rgba(37, 211, 102, 0.08);
+}
+
+.result-metric {
+  background: #F5F5F5;
+  border-radius: 0.625rem;
+  padding: 1.25rem;
+  text-align: center;
+  transition:
+    transform var(--duration-normal) var(--ease-out-expo),
+    box-shadow var(--duration-normal) ease;
+}
+
+.result-metric:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ============================================
+   STEP CONNECTOR
+   Animated line between steps
+   ============================================ */
+
+.step-connector {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(204, 0, 0, 0.3), transparent);
+  transform-origin: center;
+}
+
+.step-number-bg {
+  position: absolute;
+  top: -0.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 4.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(204, 0, 0, 0.06);
+  user-select: none;
+  pointer-events: none;
+  transition: color var(--duration-slow) ease;
+}
+
+.step-item:hover .step-number-bg {
+  color: rgba(204, 0, 0, 0.12);
+}
+
+.step-circle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: #CC0000;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  z-index: 2;
+  transition:
+    transform var(--duration-normal) var(--ease-spring),
+    box-shadow var(--duration-normal) ease;
+}
+
+.step-item:hover .step-circle {
+  transform: scale(1.1);
+  box-shadow: 0 4px 16px rgba(204, 0, 0, 0.35);
+}
+
+/* ============================================
+   HERO SECTION
+   Cinematic gradient overlay
+   ============================================ */
+
+.hero-section {
+  position: relative;
+  min-height: 90vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 5rem 1.5rem 3rem;
+  background: #111111;
+  overflow: hidden;
+}
+
+/* Subtle radial gradient for depth */
+.hero-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 70% 50% at 50% 40%,
+    rgba(204, 0, 0, 0.08) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* Subtle grid pattern for texture */
+.hero-section::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, black 0%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, black 0%, transparent 100%);
+}
+
+/* ============================================
+   MOBILE OVERLAY MENU
+   Smooth clip-path animation
+   ============================================ */
+
+.mobile-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(17, 17, 17, 0.98);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition:
+    opacity 0.35s var(--ease-out-expo),
+    visibility 0.35s;
+}
+
+.mobile-overlay[data-open="false"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.mobile-overlay[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.mobile-overlay .nav-link {
+  font-size: 1.75rem;
+  font-weight: 500;
+  color: #FFFFFF;
+  transition: color var(--duration-normal) ease;
+  position: relative;
+  padding: 0.25rem 0;
+}
+
+.mobile-overlay .nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background: #CC0000;
+  transition:
+    width var(--duration-normal) var(--ease-out-expo),
+    left var(--duration-normal) var(--ease-out-expo);
+}
+
+.mobile-overlay .nav-link:hover::after,
+.mobile-overlay .nav-link.active::after {
+  width: 100%;
+  left: 0;
+}
+
+.mobile-overlay .nav-link:hover,
+.mobile-overlay .nav-link.active {
+  color: #CC0000;
+}
+
+/* Staggered link entrance */
+.mobile-overlay[data-open="true"] .nav-link:nth-child(1) { animation: fadeInUp 0.5s 0.05s var(--ease-out-expo) both; }
+.mobile-overlay[data-open="true"] .nav-link:nth-child(2) { animation: fadeInUp 0.5s 0.1s var(--ease-out-expo) both; }
+.mobile-overlay[data-open="true"] .nav-link:nth-child(3) { animation: fadeInUp 0.5s 0.15s var(--ease-out-expo) both; }
+.mobile-overlay[data-open="true"] .nav-link:nth-child(4) { animation: fadeInUp 0.5s 0.2s var(--ease-out-expo) both; }
+.mobile-overlay[data-open="true"] .nav-link:nth-child(5) { animation: fadeInUp 0.5s 0.25s var(--ease-out-expo) both; }
+
+/* ============================================
+   SOCIAL ICON BUTTONS
+   Subtle, elegant hover
+   ============================================ */
+
+.social-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1.5px solid #E2E2E2;
+  color: #888888;
+  transition:
+    border-color var(--duration-normal) ease,
+    color var(--duration-normal) ease,
+    transform var(--duration-normal) var(--ease-spring),
+    box-shadow var(--duration-normal) ease;
+}
+
+.social-icon:hover {
+  border-color: #CC0000;
+  color: #CC0000;
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 4px 12px rgba(204, 0, 0, 0.12);
+}
+
+/* ============================================
+   WHATSAPP FLOATING BUTTON
+   Premium with shadow and refined pulse
+   ============================================ */
+
+.whatsapp-fab {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 90;
+  width: 3.75rem;
+  height: 3.75rem;
+  background: #25D366;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-whatsapp);
+  transition:
+    transform var(--duration-normal) var(--ease-spring),
+    box-shadow var(--duration-normal) ease,
+    background-color var(--duration-normal) ease;
+}
+
+.whatsapp-fab:hover {
+  transform: scale(1.08) translateY(-2px);
+  box-shadow: 0 8px 32px -4px rgba(37, 211, 102, 0.5);
+  background: #1EB954;
+}
+
+.whatsapp-fab:active {
+  transform: scale(0.98);
+}
+
+/* ============================================
+   SECTION TITLE
+   Refined typography with subtle accent
+   ============================================ */
+
+.section-title {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 700;
+  color: #111111;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+/* ============================================
+   NAV LINK (DESKTOP)
+   Underline animation on hover
+   ============================================ */
+
+.nav-desktop-link {
+  position: relative;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 0.25rem 0;
+  transition: color var(--duration-normal) ease;
+}
+
+.nav-desktop-link::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: #CC0000;
+  border-radius: 1px;
+  transition:
+    width var(--duration-normal) var(--ease-out-expo);
+}
+
+.nav-desktop-link:hover,
+.nav-desktop-link.active {
+  color: #CC0000;
+}
+
+.nav-desktop-link:hover::after,
+.nav-desktop-link.active::after {
+  width: 100%;
+}
+
+/* ============================================
+   GUARANTEE SECTION
+   Rich red with subtle texture
+   ============================================ */
+
+.guarantee-section {
+  position: relative;
+  background: #CC0000;
+  overflow: hidden;
+}
+
+.guarantee-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 80% 60% at 50% 50%,
+    rgba(255, 255, 255, 0.06) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* ============================================
+   ABOUT AVATAR
+   Ring + shadow effect
+   ============================================ */
+
+.about-avatar {
+  width: 7.5rem;
+  height: 7.5rem;
+  border-radius: 50%;
+  background: #CC0000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem;
+  position: relative;
+  box-shadow: 0 8px 24px rgba(204, 0, 0, 0.25);
+}
+
+.about-avatar::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(204, 0, 0, 0.15);
+  transition: border-color var(--duration-slow) ease;
+}
+
+.about-avatar:hover::before {
+  border-color: rgba(204, 0, 0, 0.3);
+}
+
+/* ============================================
+   FOOTER
+   ============================================ */
+
+.footer-link {
+  color: #888888;
+  transition:
+    color var(--duration-normal) ease,
+    transform var(--duration-fast) var(--ease-out-expo);
+  display: inline-flex;
+}
+
+.footer-link:hover {
+  color: #CC0000;
+  transform: translateY(-1px);
+}
+
+/* ============================================
+   RESPONSIVE FINE-TUNING
+   ============================================ */
+
+@media (max-width: 767px) {
+  .hero-section {
+    min-height: 85vh;
+    padding: 4rem 1.25rem 2.5rem;
+  }
+
+  .service-card {
+    padding: 2rem;
+  }
+
+  .step-number-bg {
+    font-size: 3.5rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .step-number-bg {
+    font-size: 4rem;
+  }
+}
+
+/* ============================================
+   SELECTION COLOR
+   Brand-aware text selection
+   ============================================ */
+
+::selection {
+  background: rgba(204, 0, 0, 0.15);
+  color: #111111;
+}
+
+::-moz-selection {
+  background: rgba(204, 0, 0, 0.15);
+  color: #111111;
+}
