@@ -4,9 +4,9 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ============================================
-   FREITAS.CORP — SENIOR-LEVEL BRAND THEME
-   Premium design system with refined tokens,
-   advanced animations, and Apple-inspired polish.
+   FREITAS.CORP — DESIGN SYSTEM v3
+   Architecture-grade CSS with motion design,
+   perceptual depth, and production polish.
    ============================================ */
 
 @theme inline {
@@ -47,11 +47,12 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  /* Brand palette */
+  /* Brand palette — full ramp */
   --color-fc-black: #111111;
   --color-fc-red: #CC0000;
   --color-fc-red-dark: #A00000;
   --color-fc-red-deep: #880000;
+  --color-fc-red-glow: rgba(204, 0, 0, 0.15);
   --color-fc-white: #FFFFFF;
   --color-fc-gray: #F5F5F5;
   --color-fc-gray-warm: #FAFAFA;
@@ -59,10 +60,18 @@
   --color-fc-whatsapp-dark: #1EB954;
   --color-fc-gray-text: #888888;
   --color-fc-gray-light: #AAAAAA;
+  --color-fc-gray-border: #E2E2E2;
 }
+
+/* ============================================
+   DESIGN TOKENS
+   Single source of truth for all values.
+   ============================================ */
 
 :root {
   --radius: 0.625rem;
+
+  /* Semantic colors */
   --background: #FFFFFF;
   --foreground: #111111;
   --card: #FFFFFF;
@@ -82,31 +91,72 @@
   --input: #E2E2E2;
   --ring: #CC0000;
 
-  /* Easing system — premium cubic-bezier curves */
+  /* ── Easing curves ──
+     Each curve is chosen for the type of
+     motion it creates:
+     - expo-out: fast start, long deceleration (entrances)
+     - quart-out: balanced, slightly snappy (standard)
+     - in-out-quart: symmetrical (continuous loops)
+     - spring: overshoot for playful feel (small elements) */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-back: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Shadow system — layered for realism */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.06);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
-  --shadow-xl: 0 20px 50px -12px rgba(0, 0, 0, 0.12);
-  --shadow-red: 0 8px 30px -4px rgba(204, 0, 0, 0.18);
-  --shadow-red-intense: 0 12px 40px -4px rgba(204, 0, 0, 0.28);
-  --shadow-whatsapp: 0 6px 24px -4px rgba(37, 211, 102, 0.45);
+  /* ── Duration scale ──
+     Consistent temporal rhythm so everything
+     feels like it belongs to the same family. */
+  --dur-instant: 100ms;
+  --dur-fast: 180ms;
+  --dur-normal: 280ms;
+  --dur-slow: 450ms;
+  --dur-reveal: 650ms;
+  --dur-reveal-slow: 850ms;
 
-  /* Duration scale */
-  --duration-fast: 150ms;
-  --duration-normal: 250ms;
-  --duration-slow: 400ms;
-  --duration-reveal: 700ms;
-  --duration-slow-reveal: 900ms;
+  /* ── Shadow system ──
+     Layered box-shadows for realistic depth.
+     Each level adds one more shadow layer. */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 1px 4px rgba(0, 0, 0, 0.04);
+  --shadow-md:
+    0 2px 4px rgba(0, 0, 0, 0.03),
+    0 4px 8px rgba(0, 0, 0, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-lg:
+    0 4px 8px rgba(0, 0, 0, 0.03),
+    0 8px 20px rgba(0, 0, 0, 0.05),
+    0 2px 4px rgba(0, 0, 0, 0.02);
+  --shadow-xl:
+    0 8px 16px rgba(0, 0, 0, 0.04),
+    0 20px 48px rgba(0, 0, 0, 0.08),
+    0 4px 8px rgba(0, 0, 0, 0.02);
+  --shadow-2xl:
+    0 12px 24px rgba(0, 0, 0, 0.05),
+    0 32px 64px rgba(0, 0, 0, 0.1);
+
+  /* Brand-colored shadows */
+  --shadow-red-sm:
+    0 2px 8px rgba(204, 0, 0, 0.12),
+    0 1px 2px rgba(204, 0, 0, 0.06);
+  --shadow-red-md:
+    0 4px 16px rgba(204, 0, 0, 0.15),
+    0 2px 4px rgba(204, 0, 0, 0.08);
+  --shadow-red-lg:
+    0 8px 32px rgba(204, 0, 0, 0.2),
+    0 4px 8px rgba(204, 0, 0, 0.1);
+  --shadow-whatsapp:
+    0 4px 16px rgba(37, 211, 102, 0.3),
+    0 2px 4px rgba(37, 211, 102, 0.15);
+
+  /* Section spacing rhythm */
+  --section-py: clamp(4.5rem, 8vw, 7rem);
 }
 
 /* ============================================
-   BASE STYLES
+   BASE — Foundational styles
    ============================================ */
 
 @layer base {
@@ -118,19 +168,26 @@
 
   html {
     scroll-behavior: smooth;
+    /* Perceptual font rendering */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    /* Prevent overscroll bounce on iOS */
+    overscroll-behavior: none;
   }
 
   body {
     @apply bg-fc-white text-fc-black;
-    font-family: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
     overflow-x: hidden;
+    /* Noise texture overlay */
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.015'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 256px 256px;
   }
 
-  /* Remove spinner from number inputs — cleaner look */
+  /* ── Input number cleanup ── */
   input[type="number"]::-webkit-inner-spin-button,
   input[type="number"]::-webkit-outer-spin-button {
     -webkit-appearance: none;
@@ -140,52 +197,86 @@
     -moz-appearance: textfield;
   }
 
-  /* Focus-visible for keyboard navigation */
+  /* ── Focus-visible (keyboard) vs focus (mouse) ──
+     Keyboard: clear ring. Mouse: no outline. */
   :focus-visible {
-    outline: 2px solid #CC0000;
-    outline-offset: 2px;
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
     border-radius: 4px;
   }
-
   :focus:not(:focus-visible) {
     outline: none;
+  }
+
+  /* ── Brand-aware text selection ── */
+  ::selection {
+    background: rgba(204, 0, 0, 0.12);
+    color: inherit;
+  }
+  ::-moz-selection {
+    background: rgba(204, 0, 0, 0.12);
+    color: inherit;
   }
 }
 
 /* ============================================
-   KEYFRAME ANIMATIONS
-   Premium easing, layered transforms,
-   and cinematic feel.
+   REDUCED MOTION — Accessibility
+   Respects user preference for less motion.
    ============================================ */
 
-@keyframes fadeInUp {
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal-section {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+/* ============================================
+   KEYFRAMES — Motion Library
+   Each animation has a specific purpose.
+   ============================================ */
+
+/* Entrance: element rises into view with blur dissolve */
+@keyframes revealUp {
   from {
     opacity: 0;
-    transform: translateY(40px) scale(0.97);
-    filter: blur(4px);
+    transform: translateY(32px) scale(0.98);
+    filter: blur(6px);
   }
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
-    filter: blur(0);
+    filter: blur(0px);
   }
 }
 
+/* Fade with slight blur dissolve */
 @keyframes fadeIn {
   from {
     opacity: 0;
-    filter: blur(2px);
+    filter: blur(3px);
   }
   to {
     opacity: 1;
-    filter: blur(0);
+    filter: blur(0px);
   }
 }
 
+/* Slide down for header elements */
 @keyframes slideDown {
   from {
     opacity: 0;
-    transform: translateY(-16px);
+    transform: translateY(-12px);
   }
   to {
     opacity: 1;
@@ -193,197 +284,317 @@
   }
 }
 
-@keyframes whatsappPulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55);
+/* WhatsApp FAB: organic pulse with scale breath */
+@keyframes fabPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.45), var(--shadow-whatsapp);
     transform: scale(1);
   }
   50% {
-    box-shadow: 0 0 0 14px rgba(37, 211, 102, 0);
+    box-shadow: 0 0 0 12px rgba(37, 211, 102, 0), var(--shadow-whatsapp);
     transform: scale(1.04);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
-    transform: scale(1);
   }
 }
 
-@keyframes resultSlideUp {
+/* Calculator result slides in with spring feel */
+@keyframes resultReveal {
   from {
     opacity: 0;
-    transform: translateY(20px) scale(0.96);
-    filter: blur(3px);
+    transform: translateY(16px) scale(0.97);
+    filter: blur(4px);
+  }
+  65% {
+    filter: blur(0px);
   }
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
-    filter: blur(0);
+    filter: blur(0px);
   }
 }
 
+/* Shield icon gentle float */
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  33% { transform: translateY(-5px) rotate(1deg); }
+  66% { transform: translateY(-3px) rotate(-1deg); }
+}
+
+/* Step connector line grows from center */
+@keyframes lineExpand {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Hero gradient mesh slow rotation */
+@keyframes gradientOrbit {
+  0% { transform: translate(0%, 0%) rotate(0deg); }
+  33% { transform: translate(5%, -8%) rotate(120deg); }
+  66% { transform: translate(-3%, 5%) rotate(240deg); }
+  100% { transform: translate(0%, 0%) rotate(360deg); }
+}
+
+/* Subtle shimmer for emphasis */
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
+/* Button ripple expand */
+@keyframes rippleExpand {
+  from {
+    transform: scale(0);
+    opacity: 0.35;
+  }
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
 }
 
-@keyframes lineGrow {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+/* Error shake */
+@keyframes errorShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
 }
 
-@keyframes countUp {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+/* Avatar ring rotate */
+@keyframes ringRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 /* ============================================
    ANIMATION UTILITIES
    ============================================ */
 
-.animate-fade-in-up {
-  animation: fadeInUp 0.8s var(--ease-out-expo) forwards;
+.animate-reveal-up {
+  animation: revealUp 0.8s var(--ease-out-expo) both;
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.5s var(--ease-out-expo) forwards;
+  animation: fadeIn 0.5s var(--ease-out-expo) both;
 }
 
 .animate-slide-down {
-  animation: slideDown 0.4s var(--ease-out-expo) forwards;
+  animation: slideDown 0.4s var(--ease-out-expo) both;
 }
 
-.animate-whatsapp-pulse {
-  animation: whatsappPulse 2.5s var(--ease-in-out-quart) infinite;
+.animate-fab-pulse {
+  animation: fabPulse 3s var(--ease-in-out-quart) infinite;
 }
 
-.animate-result-fade-in {
-  animation: resultSlideUp 0.6s var(--ease-out-expo) forwards;
+.animate-result-reveal {
+  animation: resultReveal 0.65s var(--ease-out-expo) both;
 }
 
-.animate-float {
-  animation: float 4s var(--ease-in-out-quart) infinite;
+.animate-gentle-float {
+  animation: gentleFloat 5s var(--ease-in-out-quart) infinite;
 }
 
-.animate-line-grow {
-  animation: lineGrow 1s var(--ease-out-quart) forwards;
-  transform-origin: left center;
+.animate-error-shake {
+  animation: errorShake 0.5s var(--ease-out-expo) both;
 }
 
 /* ============================================
-   SECTION REVEAL SYSTEM
-   Staggered children + smooth transitions
+   SCROLL REVEAL SYSTEM
+   Elements start invisible + blurred,
+   transition to visible when observed.
+   Uses CSS custom property --reveal-delay
+   for per-element stagger timing.
    ============================================ */
 
 .reveal-section {
   opacity: 0;
-  transform: translateY(40px);
-  filter: blur(2px);
+  transform: translateY(32px);
+  filter: blur(4px);
   transition:
-    opacity var(--duration-slow-reveal) var(--ease-out-expo),
-    transform var(--duration-slow-reveal) var(--ease-out-expo),
-    filter var(--duration-slow-reveal) var(--ease-out-expo);
+    opacity var(--dur-reveal-slow) var(--ease-out-expo),
+    transform var(--dur-reveal-slow) var(--ease-out-expo),
+    filter var(--dur-reveal-slow) var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+  /* Hint to browser: this will animate */
+  will-change: opacity, transform, filter;
 }
 
 .reveal-section.section-visible {
   opacity: 1;
   transform: translateY(0);
-  filter: blur(0);
+  filter: blur(0px);
+  will-change: auto;
 }
 
-/* Staggered children: each direct child gets increasing delay */
-.stagger-children > .reveal-section:nth-child(1) { transition-delay: 0ms; }
-.stagger-children > .reveal-section:nth-child(2) { transition-delay: 120ms; }
-.stagger-children > .reveal-section:nth-child(3) { transition-delay: 240ms; }
-.stagger-children > .reveal-section:nth-child(4) { transition-delay: 360ms; }
+/* Staggered children — CSS-only delays */
+.stagger > .reveal-section:nth-child(1) { --reveal-delay: 0ms; }
+.stagger > .reveal-section:nth-child(2) { --reveal-delay: 130ms; }
+.stagger > .reveal-section:nth-child(3) { --reveal-delay: 260ms; }
+.stagger > .reveal-section:nth-child(4) { --reveal-delay: 390ms; }
 
 /* ============================================
    CUSTOM SCROLLBAR
-   Thin, elegant, brand-colored
+   Ultra-thin, brand-accented, auto-hide
    ============================================ */
 
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 5px;
 }
-
 ::-webkit-scrollbar-track {
   background: transparent;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: rgba(204, 0, 0, 0.25);
+  background: rgba(204, 0, 0, 0.2);
   border-radius: 100px;
-  transition: background var(--duration-normal) ease;
+  transition: background var(--dur-normal) ease;
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(204, 0, 0, 0.45);
+  background: rgba(204, 0, 0, 0.4);
 }
 
 /* Firefox */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(204, 0, 0, 0.25) transparent;
+  scrollbar-color: rgba(204, 0, 0, 0.2) transparent;
 }
 
 /* ============================================
-   HEADER — GLASS MORPHISM
-   Multi-layer backdrop with subtle border
+   HEADER
+   Glass morphism with layered backdrop
    ============================================ */
 
 .header-glass {
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  background-color: rgba(17, 17, 17, 0.72);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03),
-              0 4px 16px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(24px) saturate(180%) brightness(0.95);
+  -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(0.95);
+  background-color: rgba(17, 17, 17, 0.65);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.02) inset,
+    0 4px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* ============================================
+   NAVIGATION LINKS
+   Animated underline + color shift
+   ============================================ */
+
+.nav-link-desktop {
+  position: relative;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  padding: 0.375rem 0;
+  letter-spacing: 0.01em;
+  transition:
+    color var(--dur-normal) ease;
+  /* Hint for smooth underline animation */
+  will-change: color;
+}
+
+.nav-link-desktop::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background: #CC0000;
+  border-radius: 1px;
+  transition:
+    width var(--dur-normal) var(--ease-out-expo),
+    left var(--dur-normal) var(--ease-out-expo);
+}
+
+.nav-link-desktop:hover,
+.nav-link-desktop.is-active {
+  color: #FFFFFF;
+}
+
+.nav-link-desktop.is-active {
+  color: #CC0000;
+}
+
+.nav-link-desktop:hover::after,
+.nav-link-desktop.is-active::after {
+  width: 100%;
+  left: 0;
 }
 
 /* ============================================
    BUTTON SYSTEM
-   Consistent, polished, accessible
+   Comprehensive button styles with
+   ripple effect, press state, and
+   proper disabled/active handling.
    ============================================ */
 
-.btn-primary {
+/* Shared base for all buttons */
+.btn {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background: #CC0000;
-  color: #FFFFFF;
   font-weight: 600;
   font-size: 0.9375rem;
-  padding: 1rem 2rem;
+  letter-spacing: -0.01em;
   border-radius: 0.625rem;
-  border: none;
   cursor: pointer;
   overflow: hidden;
+  isolation: isolate;
+  /* Force GPU layer for ripple */
+  transform: translateZ(0);
   transition:
-    background-color var(--duration-normal) ease,
-    transform var(--duration-fast) var(--ease-out-expo),
-    box-shadow var(--duration-normal) ease;
-  box-shadow: 0 2px 8px rgba(204, 0, 0, 0.2);
+    transform var(--dur-fast) var(--ease-out-expo),
+    box-shadow var(--dur-normal) ease,
+    background-color var(--dur-normal) ease,
+    color var(--dur-normal) ease,
+    border-color var(--dur-normal) ease;
 }
 
+.btn:active {
+  transform: scale(0.975) translateZ(0);
+  transition-duration: var(--dur-instant);
+}
+
+/* Ripple pseudo-element */
+.btn .btn-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+  animation: rippleExpand 0.6s var(--ease-out-quart) forwards;
+}
+
+/* ── Primary (red, filled) ── */
+.btn-primary {
+  composes: btn;
+  background: linear-gradient(135deg, #CC0000 0%, #B30000 100%);
+  color: #FFFFFF;
+  padding: 0.9375rem 2rem;
+  border: none;
+  box-shadow: var(--shadow-red-sm), 0 1px 3px rgba(204, 0, 0, 0.15) inset;
+}
+
+/* Top-left light reflection */
 .btn-primary::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%);
-  opacity: 0;
-  transition: opacity var(--duration-normal) ease;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+  border-radius: 0.625rem 0.625rem 0 0;
+  pointer-events: none;
+  transition: opacity var(--dur-normal) ease;
+  opacity: 1;
 }
 
 .btn-primary:hover {
-  background: #A00000;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(204, 0, 0, 0.3);
+  transform: translateY(-2px) translateZ(0);
+  box-shadow: var(--shadow-red-md), 0 1px 3px rgba(204, 0, 0, 0.2) inset;
 }
 
 .btn-primary:hover::before {
@@ -391,333 +602,671 @@
 }
 
 .btn-primary:active {
-  transform: translateY(0);
-  box-shadow: 0 1px 4px rgba(204, 0, 0, 0.2);
+  transform: translateY(0) scale(0.98) translateZ(0);
+  box-shadow: var(--shadow-red-sm);
 }
 
+/* ── Outline (transparent with red border) ── */
 .btn-outline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
+  composes: btn;
   background: transparent;
   color: #CC0000;
-  font-weight: 600;
-  font-size: 0.9375rem;
-  padding: calc(1rem - 2px) calc(2rem - 2px);
-  border-radius: 0.625rem;
+  padding: calc(0.9375rem - 2px) calc(2rem - 2px);
   border: 2px solid #CC0000;
-  cursor: pointer;
-  transition:
-    background-color var(--duration-normal) ease,
-    color var(--duration-normal) ease,
-    transform var(--duration-fast) var(--ease-out-expo),
-    box-shadow var(--duration-normal) ease;
 }
 
 .btn-outline:hover {
   background: #CC0000;
   color: #FFFFFF;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(204, 0, 0, 0.2);
+  transform: translateY(-2px) translateZ(0);
+  box-shadow: var(--shadow-red-sm);
 }
 
 .btn-outline:active {
-  transform: translateY(0);
+  transform: translateY(0) scale(0.98) translateZ(0);
 }
 
-.btn-whatsapp {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  background: #25D366;
-  color: #FFFFFF;
-  font-weight: 600;
-  font-size: 0.9375rem;
-  padding: 1rem 2rem;
-  border-radius: 0.625rem;
-  border: none;
-  cursor: pointer;
-  transition:
-    background-color var(--duration-normal) ease,
-    transform var(--duration-fast) var(--ease-out-expo),
-    box-shadow var(--duration-normal) ease;
-  box-shadow: 0 2px 8px rgba(37, 211, 102, 0.25);
-}
-
-.btn-whatsapp:hover {
-  background: #1EB954;
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-whatsapp);
-}
-
-.btn-whatsapp:active {
-  transform: translateY(0);
-}
-
-/* White button for dark backgrounds */
+/* ── White (for dark backgrounds) ── */
 .btn-white {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
+  composes: btn;
   background: #FFFFFF;
   color: #CC0000;
-  font-weight: 600;
-  font-size: 0.9375rem;
-  padding: 1rem 2rem;
-  border-radius: 0.625rem;
+  padding: 0.9375rem 2rem;
   border: none;
-  cursor: pointer;
-  transition:
-    background-color var(--duration-normal) ease,
-    transform var(--duration-fast) var(--ease-out-expo),
-    box-shadow var(--duration-normal) ease;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-white::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.5) 0%, transparent 100%);
+  border-radius: 0.625rem 0.625rem 0 0;
+  pointer-events: none;
 }
 
 .btn-white:hover {
-  background: #F5F5F5;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  background: #F8F8F8;
+  transform: translateY(-2px) translateZ(0);
+  box-shadow: var(--shadow-lg);
 }
 
 .btn-white:active {
-  transform: translateY(0);
+  transform: translateY(0) scale(0.98) translateZ(0);
 }
 
-/* ============================================
-   SERVICE CARD
-   Premium hover with gradient border glow
-   ============================================ */
-
-.service-card {
-  position: relative;
-  background: #FFFFFF;
-  border: 1px solid rgba(204, 0, 0, 0.2);
-  border-radius: 0.75rem;
-  padding: 2.5rem;
-  transition:
-    transform var(--duration-slow) var(--ease-out-expo),
-    box-shadow var(--duration-slow) ease,
-    border-color var(--duration-slow) ease;
+/* ── WhatsApp (green, filled) ── */
+.btn-whatsapp {
+  composes: btn;
+  background: linear-gradient(135deg, #25D366 0%, #1EB954 100%);
+  color: #FFFFFF;
+  padding: 0.9375rem 2rem;
+  border: none;
+  box-shadow: var(--shadow-whatsapp);
 }
 
-.service-card::before {
+.btn-whatsapp::before {
   content: "";
   position: absolute;
-  inset: -1px;
-  border-radius: 0.8125rem;
-  padding: 1px;
-  background: linear-gradient(
-    135deg,
-    rgba(204, 0, 0, 0) 0%,
-    rgba(204, 0, 0, 0.4) 50%,
-    rgba(204, 0, 0, 0) 100%
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity var(--duration-slow) ease;
+  top: 0; left: 0; right: 0;
+  height: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 100%);
+  border-radius: 0.625rem 0.625rem 0 0;
   pointer-events: none;
 }
 
-.service-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-red);
-  border-color: rgba(204, 0, 0, 0.35);
+.btn-whatsapp:hover {
+  transform: translateY(-2px) translateZ(0);
+  box-shadow: 0 8px 28px rgba(37, 211, 102, 0.4);
 }
 
-.service-card:hover::before {
-  opacity: 1;
-}
-
-.service-card .card-icon {
-  transition:
-    transform var(--duration-slow) var(--ease-spring),
-    color var(--duration-normal) ease;
-}
-
-.service-card:hover .card-icon {
-  transform: scale(1.12) rotate(-3deg);
-}
-
-/* ============================================
-   CALCULATOR INPUTS
-   Refined with smooth focus transitions
-   ============================================ */
-
-.calc-input {
-  width: 100%;
-  padding: 1rem 1.25rem;
-  border: 1.5px solid #E2E2E2;
-  border-radius: 0.625rem;
-  font-size: 1rem;
-  color: #111111;
-  background: #FFFFFF;
-  transition:
-    border-color var(--duration-normal) ease,
-    box-shadow var(--duration-normal) ease,
-    background-color var(--duration-normal) ease;
-}
-
-.calc-input::placeholder {
-  color: #AAAAAA;
-  transition: color var(--duration-normal) ease;
-}
-
-.calc-input:hover {
-  border-color: #CCCCCC;
-}
-
-.calc-input:focus {
-  outline: none;
-  border-color: #CC0000;
-  box-shadow: 0 0 0 3px rgba(204, 0, 0, 0.08);
-  background: #FEFEFE;
-}
-
-.calc-input:focus::placeholder {
-  color: #CCCCCC;
-}
-
-/* ============================================
-   RESULT CARD
-   Green accent with refined border
-   ============================================ */
-
-.result-card {
-  border: 1.5px solid rgba(37, 211, 102, 0.35);
-  border-radius: 0.75rem;
-  background: linear-gradient(135deg, #FFFFFF 0%, #F8FFF9 100%);
-  box-shadow: 0 4px 16px rgba(37, 211, 102, 0.08);
-}
-
-.result-metric {
-  background: #F5F5F5;
-  border-radius: 0.625rem;
-  padding: 1.25rem;
-  text-align: center;
-  transition:
-    transform var(--duration-normal) var(--ease-out-expo),
-    box-shadow var(--duration-normal) ease;
-}
-
-.result-metric:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-sm);
-}
-
-/* ============================================
-   STEP CONNECTOR
-   Animated line between steps
-   ============================================ */
-
-.step-connector {
-  height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(204, 0, 0, 0.3), transparent);
-  transform-origin: center;
-}
-
-.step-number-bg {
-  position: absolute;
-  top: -0.25rem;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 4.5rem;
-  font-weight: 800;
-  line-height: 1;
-  color: rgba(204, 0, 0, 0.06);
-  user-select: none;
-  pointer-events: none;
-  transition: color var(--duration-slow) ease;
-}
-
-.step-item:hover .step-number-bg {
-  color: rgba(204, 0, 0, 0.12);
-}
-
-.step-circle {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 3.25rem;
-  height: 3.25rem;
-  border-radius: 50%;
-  background: #CC0000;
-  color: #FFFFFF;
-  font-weight: 700;
-  font-size: 1.0625rem;
-  z-index: 2;
-  transition:
-    transform var(--duration-normal) var(--ease-spring),
-    box-shadow var(--duration-normal) ease;
-}
-
-.step-item:hover .step-circle {
-  transform: scale(1.1);
-  box-shadow: 0 4px 16px rgba(204, 0, 0, 0.35);
+.btn-whatsapp:active {
+  transform: translateY(0) scale(0.98) translateZ(0);
 }
 
 /* ============================================
    HERO SECTION
-   Cinematic gradient overlay
+   Cinematic: animated gradient mesh,
+   subtle grid texture, radial depth glow.
    ============================================ */
 
 .hero-section {
   position: relative;
-  min-height: 90vh;
+  min-height: 92vh;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
   padding: 5rem 1.5rem 3rem;
-  background: #111111;
+  background: #0A0A0A;
   overflow: hidden;
+  /* Contain paint for performance */
+  contain: layout style paint;
 }
 
-/* Subtle radial gradient for depth */
+/* Layer 1: Slow-orbiting gradient blobs */
 .hero-section::before {
   content: "";
   position: absolute;
+  width: 140%;
+  height: 140%;
+  top: -20%;
+  left: -20%;
+  background:
+    radial-gradient(ellipse 45% 35% at 30% 40%, rgba(204, 0, 0, 0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 35% 45% at 75% 60%, rgba(204, 0, 0, 0.07) 0%, transparent 70%);
+  animation: gradientOrbit 20s var(--ease-in-out-quart) infinite;
+  pointer-events: none;
+}
+
+/* Layer 2: Fine dot grid for texture */
+.hero-section::after {
+  content: "";
+  position: absolute;
   inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse 55% 55% at 50% 50%, black 0%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 55% 55% at 50% 50%, black 0%, transparent 100%);
+}
+
+/* Hero tagline chip */
+.hero-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 1rem;
+  border-radius: 100px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.hero-chip .chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #CC0000;
+  box-shadow: 0 0 8px rgba(204, 0, 0, 0.5);
+  animation: gentleFloat 3s var(--ease-in-out-quart) infinite;
+}
+
+/* Hero title accent underline */
+.hero-accent {
+  position: relative;
+  display: inline-block;
+}
+
+.hero-accent::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #CC0000, rgba(204, 0, 0, 0.3));
+  border-radius: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: lineExpand 0.8s 0.6s var(--ease-out-expo) forwards;
+}
+
+/* ============================================
+   SECTION TITLE SYSTEM
+   Fluid typography with decorative accent
+   ============================================ */
+
+.section-heading {
+  font-size: clamp(1.625rem, 4vw, 2.5rem);
+  font-weight: 700;
+  color: #111111;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.section-accent-line {
+  width: 3rem;
+  height: 3px;
+  background: linear-gradient(90deg, #CC0000, rgba(204, 0, 0, 0.3));
+  border-radius: 2px;
+  margin: 0.75rem auto 0;
+}
+
+/* ============================================
+   SERVICE CARDS
+   Premium with gradient border glow on hover,
+   subtle icon animation, refined shadow lift.
+   ============================================ */
+
+.service-card {
+  position: relative;
+  background: #FFFFFF;
+  border: 1px solid rgba(204, 0, 0, 0.12);
+  border-radius: 0.75rem;
+  padding: 2.5rem;
+  transition:
+    transform var(--dur-slow) var(--ease-out-expo),
+    box-shadow var(--dur-slow) ease,
+    border-color var(--dur-slow) ease;
+  will-change: transform, box-shadow;
+}
+
+/* Animated gradient border on hover */
+.service-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: calc(0.75rem + 1px);
+  padding: 1.5px;
+  background: linear-gradient(
+    160deg,
+    rgba(204, 0, 0, 0) 0%,
+    rgba(204, 0, 0, 0.5) 40%,
+    rgba(204, 0, 0, 0) 100%
+  );
+  background-size: 300% 300%;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--dur-slow) ease;
+  pointer-events: none;
+}
+
+/* Inner top highlight */
+.service-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(204, 0, 0, 0.15), transparent);
+  opacity: 0;
+  transition: opacity var(--dur-slow) ease;
+  pointer-events: none;
+}
+
+.service-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-red-md);
+  border-color: rgba(204, 0, 0, 0.25);
+}
+
+.service-card:hover::before {
+  opacity: 1;
+  background-position: 100% 100%;
+}
+
+.service-card:hover::after {
+  opacity: 1;
+}
+
+.service-card .card-icon {
+  transition:
+    transform var(--dur-slow) var(--ease-spring),
+    color var(--dur-normal) ease,
+    filter var(--dur-normal) ease;
+}
+
+.service-card:hover .card-icon {
+  transform: scale(1.15) rotate(-4deg);
+  filter: drop-shadow(0 4px 8px rgba(204, 0, 0, 0.2));
+}
+
+/* ============================================
+   CALCULATOR — INPUT SYSTEM
+   Refined with floating label behavior,
+   smooth focus ring, and state colors.
+   ============================================ */
+
+.calc-field {
+  position: relative;
+}
+
+.calc-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #555555;
+  margin-bottom: 0.5rem;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  transition: color var(--dur-normal) ease;
+}
+
+.calc-field:focus-within .calc-label {
+  color: #CC0000;
+}
+
+.calc-input {
+  width: 100%;
+  padding: 0.875rem 1.125rem;
+  border: 1.5px solid var(--border);
+  border-radius: 0.625rem;
+  font-size: 1rem;
+  color: #111111;
+  background: #FAFAFA;
+  transition:
+    border-color var(--dur-normal) ease,
+    box-shadow var(--dur-normal) ease,
+    background-color var(--dur-normal) ease;
+  transform: translateZ(0);
+}
+
+.calc-input::placeholder {
+  color: #BBBBBB;
+  font-weight: 400;
+}
+
+.calc-input:hover {
+  border-color: #CCCCCC;
+  background: #FFFFFF;
+}
+
+.calc-input:focus {
+  outline: none;
+  border-color: #CC0000;
+  box-shadow: 0 0 0 3px rgba(204, 0, 0, 0.06), 0 1px 4px rgba(204, 0, 0, 0.04);
+  background: #FFFFFF;
+}
+
+/* ============================================
+   CALCULATOR — RESULT CARD
+   Green-accented with gradient border
+   and animated metric cards.
+   ============================================ */
+
+.result-card {
+  border: 1.5px solid rgba(37, 211, 102, 0.3);
+  border-radius: 0.75rem;
+  background: linear-gradient(160deg, #FFFFFF 0%, #F6FDF7 50%, #FFFFFF 100%);
+  box-shadow: 0 2px 12px rgba(37, 211, 102, 0.06);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle green shimmer at top */
+.result-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, rgba(37, 211, 102, 0.4), transparent);
+}
+
+.result-metric {
+  background: #F8F8F8;
+  border: 1px solid #EEEEEE;
+  border-radius: 0.625rem;
+  padding: 1.25rem;
+  text-align: center;
+  transition:
+    transform var(--dur-normal) var(--ease-out-expo),
+    box-shadow var(--dur-normal) ease,
+    border-color var(--dur-normal) ease;
+}
+
+.result-metric:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+  border-color: #DDDDDD;
+}
+
+.result-metric-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+/* ============================================
+   STEPS SECTION
+   Timeline with animated connector
+   and interactive step items.
+   ============================================ */
+
+.step-connector-line {
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(204, 0, 0, 0.25) 15%,
+    rgba(204, 0, 0, 0.25) 85%,
+    transparent 100%
+  );
+  transform-origin: center;
+  position: absolute;
+  top: 2.375rem;
+}
+
+.step-item {
+  position: relative;
+  text-align: center;
+}
+
+/* Large watermark number behind step */
+.step-watermark {
+  position: absolute;
+  top: -0.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 4.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(204, 0, 0, 0.04);
+  user-select: none;
+  pointer-events: none;
+  transition: color var(--dur-slow) ease;
+}
+
+.step-item:hover .step-watermark {
+  color: rgba(204, 0, 0, 0.09);
+}
+
+/* Step number circle */
+.step-circle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #CC0000, #B30000);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 1rem;
+  z-index: 2;
+  box-shadow: 0 2px 8px rgba(204, 0, 0, 0.25);
+  transition:
+    transform var(--dur-normal) var(--ease-spring),
+    box-shadow var(--dur-normal) ease;
+}
+
+.step-item:hover .step-circle {
+  transform: scale(1.12);
+  box-shadow: var(--shadow-red-md);
+}
+
+.step-text {
+  position: relative;
+  z-index: 2;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #333333;
+  line-height: 1.55;
+  max-width: 200px;
+  margin: 0 auto;
+  letter-spacing: -0.01em;
+}
+
+/* ============================================
+   GUARANTEE SECTION
+   Rich red with radial light bloom
+   ============================================ */
+
+.guarantee-section {
+  position: relative;
+  background: linear-gradient(160deg, #CC0000 0%, #B30000 50%, #990000 100%);
+  overflow: hidden;
+  contain: layout style paint;
+}
+
+/* Centered light bloom */
+.guarantee-section::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120%;
+  height: 140%;
   background: radial-gradient(
-    ellipse 70% 50% at 50% 40%,
-    rgba(204, 0, 0, 0.08) 0%,
+    ellipse 50% 40% at 50% 50%,
+    rgba(255, 255, 255, 0.08) 0%,
     transparent 70%
   );
   pointer-events: none;
 }
 
-/* Subtle grid pattern for texture */
-.hero-section::after {
+/* Subtle diagonal lines for texture */
+.guarantee-section::after {
   content: "";
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
-  background-size: 60px 60px;
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent,
+    transparent 40px,
+    rgba(255, 255, 255, 0.012) 40px,
+    rgba(255, 255, 255, 0.012) 41px
+  );
   pointer-events: none;
-  mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, black 0%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, black 0%, transparent 100%);
+}
+
+.guarantee-icon-ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  position: relative;
+}
+
+/* Rotating dashed ring around icon */
+.guarantee-icon-ring::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.15);
+  animation: ringRotate 30s linear infinite;
+}
+
+/* ============================================
+   ABOUT SECTION — AVATAR
+   Ring + ambient shadow effect
+   ============================================ */
+
+.about-avatar {
+  width: 7.5rem;
+  height: 7.5rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #CC0000, #B30000);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem;
+  position: relative;
+  box-shadow:
+    0 8px 24px rgba(204, 0, 0, 0.25),
+    0 0 0 0 rgba(204, 0, 0, 0);
+  transition: box-shadow var(--dur-slow) ease;
+}
+
+.about-avatar::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid rgba(204, 0, 0, 0.1);
+  transition:
+    border-color var(--dur-slow) ease,
+    inset var(--dur-slow) ease;
+}
+
+.about-avatar:hover {
+  box-shadow:
+    0 12px 32px rgba(204, 0, 0, 0.3),
+    0 0 0 6px rgba(204, 0, 0, 0.05);
+}
+
+.about-avatar:hover::before {
+  border-color: rgba(204, 0, 0, 0.2);
+}
+
+.about-avatar-initials {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+
+/* ============================================
+   SOCIAL ICON BUTTONS
+   Minimal circles with refined hover lift
+   ============================================ */
+
+.social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1.5px solid #E2E2E2;
+  color: #888888;
+  transition:
+    border-color var(--dur-normal) ease,
+    color var(--dur-normal) ease,
+    transform var(--dur-normal) var(--ease-spring),
+    box-shadow var(--dur-normal) ease,
+    background-color var(--dur-normal) ease;
+}
+
+.social-btn:hover {
+  border-color: #CC0000;
+  color: #CC0000;
+  transform: translateY(-3px) scale(1.08);
+  box-shadow: 0 4px 12px rgba(204, 0, 0, 0.1);
+  background-color: rgba(204, 0, 0, 0.02);
+}
+
+.social-btn:active {
+  transform: translateY(-1px) scale(1.02);
+}
+
+/* ============================================
+   WHATSAPP FLOATING ACTION BUTTON
+   Premium FAB with organic pulse
+   ============================================ */
+
+.whatsapp-fab {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 90;
+  width: 3.75rem;
+  height: 3.75rem;
+  background: linear-gradient(135deg, #25D366, #1EB954);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-whatsapp);
+  transition:
+    transform var(--dur-normal) var(--ease-spring),
+    box-shadow var(--dur-normal) ease;
+  /* Force own compositing layer */
+  transform: translateZ(0);
+  will-change: transform, box-shadow;
+}
+
+.whatsapp-fab:hover {
+  transform: translateY(-3px) scale(1.06) translateZ(0);
+  box-shadow: 0 8px 32px rgba(37, 211, 102, 0.45);
+}
+
+.whatsapp-fab:active {
+  transform: translateY(0) scale(0.97) translateZ(0);
+  transition-duration: var(--dur-instant);
 }
 
 /* ============================================
    MOBILE OVERLAY MENU
-   Smooth clip-path animation
+   Full-screen with backdrop blur
+   and staggered link entrance.
    ============================================ */
 
 .mobile-overlay {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(17, 17, 17, 0.98);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(10, 10, 10, 0.97);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -725,6 +1274,7 @@
   transition:
     opacity 0.35s var(--ease-out-expo),
     visibility 0.35s;
+  contain: layout style;
 }
 
 .mobile-overlay[data-open="false"] {
@@ -739,16 +1289,18 @@
   pointer-events: auto;
 }
 
-.mobile-overlay .nav-link {
+/* Mobile nav links */
+.nav-link-mobile {
+  position: relative;
   font-size: 1.75rem;
   font-weight: 500;
-  color: #FFFFFF;
-  transition: color var(--duration-normal) ease;
-  position: relative;
-  padding: 0.25rem 0;
+  color: rgba(255, 255, 255, 0.6);
+  padding: 0.375rem 0;
+  transition: color var(--dur-normal) ease;
+  letter-spacing: -0.01em;
 }
 
-.mobile-overlay .nav-link::after {
+.nav-link-mobile::after {
   content: "";
   position: absolute;
   bottom: 0;
@@ -756,220 +1308,109 @@
   width: 0;
   height: 2px;
   background: #CC0000;
-  transition:
-    width var(--duration-normal) var(--ease-out-expo),
-    left var(--duration-normal) var(--ease-out-expo);
-}
-
-.mobile-overlay .nav-link:hover::after,
-.mobile-overlay .nav-link.active::after {
-  width: 100%;
-  left: 0;
-}
-
-.mobile-overlay .nav-link:hover,
-.mobile-overlay .nav-link.active {
-  color: #CC0000;
-}
-
-/* Staggered link entrance */
-.mobile-overlay[data-open="true"] .nav-link:nth-child(1) { animation: fadeInUp 0.5s 0.05s var(--ease-out-expo) both; }
-.mobile-overlay[data-open="true"] .nav-link:nth-child(2) { animation: fadeInUp 0.5s 0.1s var(--ease-out-expo) both; }
-.mobile-overlay[data-open="true"] .nav-link:nth-child(3) { animation: fadeInUp 0.5s 0.15s var(--ease-out-expo) both; }
-.mobile-overlay[data-open="true"] .nav-link:nth-child(4) { animation: fadeInUp 0.5s 0.2s var(--ease-out-expo) both; }
-.mobile-overlay[data-open="true"] .nav-link:nth-child(5) { animation: fadeInUp 0.5s 0.25s var(--ease-out-expo) both; }
-
-/* ============================================
-   SOCIAL ICON BUTTONS
-   Subtle, elegant hover
-   ============================================ */
-
-.social-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
-  border: 1.5px solid #E2E2E2;
-  color: #888888;
-  transition:
-    border-color var(--duration-normal) ease,
-    color var(--duration-normal) ease,
-    transform var(--duration-normal) var(--ease-spring),
-    box-shadow var(--duration-normal) ease;
-}
-
-.social-icon:hover {
-  border-color: #CC0000;
-  color: #CC0000;
-  transform: translateY(-2px) scale(1.05);
-  box-shadow: 0 4px 12px rgba(204, 0, 0, 0.12);
-}
-
-/* ============================================
-   WHATSAPP FLOATING BUTTON
-   Premium with shadow and refined pulse
-   ============================================ */
-
-.whatsapp-fab {
-  position: fixed;
-  bottom: 1.5rem;
-  right: 1.5rem;
-  z-index: 90;
-  width: 3.75rem;
-  height: 3.75rem;
-  background: #25D366;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: var(--shadow-whatsapp);
-  transition:
-    transform var(--duration-normal) var(--ease-spring),
-    box-shadow var(--duration-normal) ease,
-    background-color var(--duration-normal) ease;
-}
-
-.whatsapp-fab:hover {
-  transform: scale(1.08) translateY(-2px);
-  box-shadow: 0 8px 32px -4px rgba(37, 211, 102, 0.5);
-  background: #1EB954;
-}
-
-.whatsapp-fab:active {
-  transform: scale(0.98);
-}
-
-/* ============================================
-   SECTION TITLE
-   Refined typography with subtle accent
-   ============================================ */
-
-.section-title {
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
-  font-weight: 700;
-  color: #111111;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
-}
-
-/* ============================================
-   NAV LINK (DESKTOP)
-   Underline animation on hover
-   ============================================ */
-
-.nav-desktop-link {
-  position: relative;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #FFFFFF;
-  text-decoration: none;
-  padding: 0.25rem 0;
-  transition: color var(--duration-normal) ease;
-}
-
-.nav-desktop-link::after {
-  content: "";
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  width: 0;
-  height: 2px;
-  background: #CC0000;
   border-radius: 1px;
   transition:
-    width var(--duration-normal) var(--ease-out-expo);
+    width var(--dur-normal) var(--ease-out-expo),
+    left var(--dur-normal) var(--ease-out-expo);
 }
 
-.nav-desktop-link:hover,
-.nav-desktop-link.active {
+.nav-link-mobile:hover,
+.nav-link-mobile.is-active {
+  color: #FFFFFF;
+}
+
+.nav-link-mobile.is-active {
   color: #CC0000;
 }
 
-.nav-desktop-link:hover::after,
-.nav-desktop-link.active::after {
+.nav-link-mobile:hover::after,
+.nav-link-mobile.is-active::after {
   width: 100%;
+  left: 0;
 }
 
-/* ============================================
-   GUARANTEE SECTION
-   Rich red with subtle texture
-   ============================================ */
-
-.guarantee-section {
-  position: relative;
-  background: #CC0000;
-  overflow: hidden;
-}
-
-.guarantee-section::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse 80% 60% at 50% 50%,
-    rgba(255, 255, 255, 0.06) 0%,
-    transparent 70%
-  );
-  pointer-events: none;
-}
-
-/* ============================================
-   ABOUT AVATAR
-   Ring + shadow effect
-   ============================================ */
-
-.about-avatar {
-  width: 7.5rem;
-  height: 7.5rem;
-  border-radius: 50%;
-  background: #CC0000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 1.5rem;
-  position: relative;
-  box-shadow: 0 8px 24px rgba(204, 0, 0, 0.25);
-}
-
-.about-avatar::before {
-  content: "";
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  border: 2px solid rgba(204, 0, 0, 0.15);
-  transition: border-color var(--duration-slow) ease;
-}
-
-.about-avatar:hover::before {
-  border-color: rgba(204, 0, 0, 0.3);
-}
+/* Staggered entrance */
+.mobile-overlay[data-open="true"] .nav-link-mobile:nth-child(1) { animation: revealUp 0.45s 0.04s var(--ease-out-expo) both; }
+.mobile-overlay[data-open="true"] .nav-link-mobile:nth-child(2) { animation: revealUp 0.45s 0.08s var(--ease-out-expo) both; }
+.mobile-overlay[data-open="true"] .nav-link-mobile:nth-child(3) { animation: revealUp 0.45s 0.12s var(--ease-out-expo) both; }
+.mobile-overlay[data-open="true"] .nav-link-mobile:nth-child(4) { animation: revealUp 0.45s 0.16s var(--ease-out-expo) both; }
+.mobile-overlay[data-open="true"] .nav-link-mobile:nth-child(5) { animation: revealUp 0.45s 0.2s var(--ease-out-expo) both; }
 
 /* ============================================
    FOOTER
    ============================================ */
 
-.footer-link {
-  color: #888888;
+.footer-social-link {
+  color: #666666;
   transition:
-    color var(--duration-normal) ease,
-    transform var(--duration-fast) var(--ease-out-expo);
+    color var(--dur-normal) ease,
+    transform var(--dur-fast) var(--ease-out-expo);
   display: inline-flex;
+  padding: 0.25rem;
 }
 
-.footer-link:hover {
+.footer-social-link:hover {
   color: #CC0000;
   transform: translateY(-1px);
 }
 
 /* ============================================
-   RESPONSIVE FINE-TUNING
+   SECTION DIVIDERS
+   Subtle separators between sections
+   for visual rhythm.
+   ============================================ */
+
+.section-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.06) 20%,
+    rgba(0, 0, 0, 0.06) 80%,
+    transparent 100%
+  );
+  max-width: 80rem;
+  margin: 0 auto;
+}
+
+/* ============================================
+   CALCULATOR CARD WRAPPER
+   Premium elevated card container
+   ============================================ */
+
+.calc-card {
+  background: #FFFFFF;
+  border-radius: 1rem;
+  padding: 2.5rem;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid rgba(0, 0, 0, 0.03);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle top edge highlight */
+.calc-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(204, 0, 0, 0.12), transparent);
+  pointer-events: none;
+}
+
+/* ============================================
+   RESPONSIVE — Fine-tuned breakpoints
    ============================================ */
 
 @media (max-width: 767px) {
+  :root {
+    --section-py: clamp(3.5rem, 10vw, 5rem);
+  }
+
   .hero-section {
-    min-height: 85vh;
+    min-height: 88vh;
     padding: 4rem 1.25rem 2.5rem;
   }
 
@@ -977,28 +1418,47 @@
     padding: 2rem;
   }
 
-  .step-number-bg {
+  .step-watermark {
     font-size: 3.5rem;
+  }
+
+  .calc-card {
+    padding: 1.75rem;
   }
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
-  .step-number-bg {
+  .step-watermark {
     font-size: 4rem;
   }
 }
 
 /* ============================================
-   SELECTION COLOR
-   Brand-aware text selection
+   PRINT STYLES
+   Clean output for printing
    ============================================ */
 
-::selection {
-  background: rgba(204, 0, 0, 0.15);
-  color: #111111;
-}
+@media print {
+  .whatsapp-fab,
+  .mobile-overlay,
+  header {
+    display: none !important;
+  }
 
-::-moz-selection {
-  background: rgba(204, 0, 0, 0.15);
-  color: #111111;
+  .hero-section {
+    min-height: auto;
+    padding: 2rem;
+    background: white !important;
+  }
+
+  .hero-section::before,
+  .hero-section::after {
+    display: none;
+  }
+
+  .reveal-section {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
 }
