@@ -140,3 +140,35 @@ Stage Summary:
 - Zero console errors
 - Calculator produces correct results
 - All interactive elements functional
+---
+Task ID: 1
+Agent: Main Agent
+Task: Improve calculator form — make it more explanatory and better designed
+
+Work Log:
+- Read existing page.tsx and globals.css to understand current form structure
+- Identified CalculatorSection component with 3 fields (hours, days, cost) and result display
+- Redesigned form with 7 major improvements:
+
+1. **Progress Bar** — Visual progress indicator at top of card showing "0/3 campos" → "3/3 campos" with animated red fill bar and 3 step dots that light up
+2. **Step Badges** — Numbered red badges (1, 2, 3) next to each field label for clear visual hierarchy
+3. **Helper Text** — Descriptive sub-label below each field explaining what to enter
+4. **Richer Tooltips** — Expanded tooltip content with concrete examples (e.g., "R$ 5.000 ÷ 176h = R$ 28,40/h")
+5. **Summary Preview** — When all 3 fields are filled, shows "Resumo: 3h/dia × 5 dias/semana × R$ 50,00/hora" before calculating
+6. **Annual Projection** — New result card section showing yearly savings with red accent border and gradient
+7. **Specific Error Messages** — Instead of generic "Preencha todos os campos", now shows "Informe horas por dia, dias por semana, custo por hora para ver o resultado"
+
+- Added intro card with 💡 emoji explaining the purpose
+- Updated button text from "Calcular" to "Calcular Economia" with ArrowRight icon
+- Result card title changed from "Resultado" to "Seu Resultado"
+- Impact text now includes annual projection: "isso são R$ X por ano"
+- Step badges turn green when field is valid, red when in error state
+- Added responsive styles for mobile (smaller dots, badges, annual value)
+- Fixed floating-point precision in annual hours display (Math.round)
+- Updated WhatsApp message to include annual projection
+
+Stage Summary:
+- Files modified: src/app/page.tsx, src/app/globals.css
+- Lint: clean (0 errors)
+- Dev server: compiled successfully, no runtime errors
+- Browser verified: progress bar updates correctly, fields validate, calculate works, result shows with annual projection, error messages are specific

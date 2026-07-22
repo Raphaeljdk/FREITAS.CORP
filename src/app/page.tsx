@@ -78,10 +78,25 @@ const STEPS = [
 const STEP_ICONS = [MessageSquare, Search, Code, Rocket];
 
 const TOOLTIP_TEXTS: Record<string, string> = {
-  hours: "Tempo que você gasta diariamente com tarefas repetitivas que poderiam ser automatizadas",
-  days: "Frequência semanal dessas tarefas",
-  cost: "Quanto vale sua hora de trabalho? Some salário + encargos",
+  hours:
+    "Conte o tempo gasto com planilhas manuais, envios repetitivos de e-mails, cadastros, relatórios ou qualquer tarefa que você faz igual todos os dias. Ex: preencher 3 horas copiando dados de uma planilha para outra.",
+  days:
+    "Quantos dias por semana você repete essas mesmas tarefas manuais? Considere a frequência real — se faz segunda a sexta, marque 5.",
+  cost:
+    'Divida seu salário mensal pelas horas trabalhadas por mês para descobrir o valor da sua hora. Exemplo: R$ 5.000 ÷ 176h = R$ 28,40/h. Ou use o valor que você cobra por hora de serviço.',
 };
+
+const FIELD_HELPERS: Record<string, string> = {
+  hours: "Tempo gasto com tarefas repetitivas e manuais que poderiam ser automatizadas",
+  days: "Quantos dias por semana essas tarefas são realizadas",
+  cost: "Valor da sua hora de trabalho (salário mensal ÷ horas/mês)",
+};
+
+const STEP_LABELS = [
+  { num: 1, title: "Tempo diário", short: "Horas" },
+  { num: 2, title: "Frequência", short: "Dias" },
+  { num: 3, title: "Custo/hora", short: "R$" },
+];
 
 /* ============================================
    INTERSECTION OBSERVER HOOK
@@ -688,6 +703,7 @@ function CalculatorSection() {
     money: number;
   } | null>(null);
   const [error, setError] = useState(false);
+  const [errorFields, setErrorFields] = useState<string[]>([]);
   const [hasInteracted, setHasInteracted] = useState(false);
   const [showSkeleton, setShowSkeleton] = useState(false);
   const [tooltipVisible, setTooltipVisible] = useState<string | null>(null);
@@ -747,6 +763,13 @@ function CalculatorSection() {
     if (error) setError(false);
   }, [error]);
 
+  /* Progress: how many fields are filled */
+  const filledCount = [
+    isFieldValid(hoursPerDay),
+    isFieldValid(daysPerWeek),
+    costRaw > 0,
+  ].filter(Boolean).length;
+
   const calculate = useCallback(() => {
     const h = parseFloat(hoursPerDay);
     const d = parseFloat(daysPerWeek);
@@ -754,13 +777,20 @@ function CalculatorSection() {
 
     setHasInteracted(true);
 
-    if (!h || !d || !c || h <= 0 || d <= 0 || c <= 0) {
+    const missing: string[] = [];
+    if (!h || h <= 0) missing.push("horas por dia");
+    if (!d || d <= 0) missing.push("dias por semana");
+    if (!c || c <= 0) missing.push("custo por hora");
+
+    if (missing.length > 0) {
       setError(true);
+      setErrorFields(missing);
       setResult(null);
       return;
     }
 
     setError(false);
+    setErrorFields([]);
     setShowSkeleton(true);
     setResult(null);
 
@@ -783,7 +813,7 @@ function CalculatorSection() {
   };
 
   const dynamicWhatsAppMsg = encodeURIComponent(
-    `Olá Raphael! Com uma automação eu economizaria R$ ${result?.money.toFixed(2).replace(".", ",")} por mês. Gostaria de saber mais.`
+    `Olá Raphael! Com uma automação eu economizaria R$ ${result?.money.toFixed(2).replace(".", ",")} por mês (R$ ${(result?.money ? result.money * 12 : 0).toFixed(2).replace(".", ",")}/ano). Gostaria de saber mais.`
   );
 
   return (
@@ -795,25 +825,56 @@ function CalculatorSection() {
           </h2>
           <div className="section-accent-line" />
           <p className="text-fc-gray-text text-lg mt-5">
-            Preencha os campos e veja o impacto de uma automação profissional.
+            Responda 3 perguntas simples e veja o impacto real de automatizar
+            suas tarefas repetitivas.
           </p>
         </div>
 
         <div className="reveal-section calc-card">
+          {/* ── Progress Bar ── */}
+          <div className="calc-progress" role="progressbar" aria-valuenow={filledCount} aria-valuemin={0} aria-valuemax={3}>
+            <div className="calc-progress-header">
+              <span className="calc-progress-label">Progresso</span>
+              <span className="calc-progress-count">
+                {filledCount}<span className="calc-progress-total"> / 3 campos</span>
+              </span>
+            </div>
+            <div className="calc-progress-track">
+              <div className="calc-progress-fill" style={{ width: `${(filledCount / 3) * 100}%` }} />
+            </div>
+            <div className="calc-progress-steps">
+              {STEP_LABELS.map((step, i) => (
+                <span key={step.num} className={`calc-progress-dot ${filledCount > i ? "active" : ""}`}>
+                  <span className="calc-progress-dot-inner" />
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* ── Intro card ── */}
+          <div className="calc-intro">
+            <p>
+              Most tarefas repetitivas que você faz manualmente podem ser
+              automatizadas. Preencha abaixo para entender quanto tempo e
+              dinheiro sua empresa está perdendo sem automatização.
+            </p>
+          </div>
+
           <div>
-            {/* Hours per day */}
+            {/* ══════ FIELD 1 — Hours per day ══════ */}
             <div
               className={`calc-field ${
-                error && hasInteracted ? "has-error" : ""
+                error && hasInteracted && errorFields.includes("horas por dia") ? "has-error" : ""
               } ${
-                isFieldValid(hoursPerDay) && hoursPerDay !== ""
-                  ? "is-valid"
-                  : ""
+                isFieldValid(hoursPerDay) && hoursPerDay !== "" ? "is-valid" : ""
               }`}
             >
               <label htmlFor="hours-per-day" className="calc-label">
+                <span className="calc-step-badge">1</span>
                 <Clock className="label-icon" strokeWidth={2} />
-                Horas gastas por dia com tarefas manuais
+                <span className="calc-label-text">
+                  Horas gastas por dia com tarefas manuais
+                </span>
                 <span
                   className="tooltip-trigger"
                   onClick={() => toggleTooltip("hours")}
@@ -830,6 +891,7 @@ function CalculatorSection() {
                   </span>
                 </span>
               </label>
+              <p className="calc-helper">{FIELD_HELPERS.hours}</p>
               <div className="calc-input-wrapper">
                 <input
                   id="hours-per-day"
@@ -860,19 +922,20 @@ function CalculatorSection() {
               </span>
             </div>
 
-            {/* Days per week */}
+            {/* ══════ FIELD 2 — Days per week ══════ */}
             <div
               className={`calc-field ${
-                error && hasInteracted ? "has-error" : ""
+                error && hasInteracted && errorFields.includes("dias por semana") ? "has-error" : ""
               } ${
-                isFieldValid(daysPerWeek) && daysPerWeek !== ""
-                  ? "is-valid"
-                  : ""
+                isFieldValid(daysPerWeek) && daysPerWeek !== "" ? "is-valid" : ""
               }`}
             >
               <label htmlFor="days-per-week" className="calc-label">
+                <span className="calc-step-badge">2</span>
                 <CalendarDays className="label-icon" strokeWidth={2} />
-                Dias por semana que realiza essas tarefas
+                <span className="calc-label-text">
+                  Dias por semana que realiza essas tarefas
+                </span>
                 <span
                   className="tooltip-trigger"
                   onClick={() => toggleTooltip("days")}
@@ -889,6 +952,7 @@ function CalculatorSection() {
                   </span>
                 </span>
               </label>
+              <p className="calc-helper">{FIELD_HELPERS.days}</p>
               <div className="calc-input-wrapper">
                 <input
                   id="days-per-week"
@@ -920,15 +984,18 @@ function CalculatorSection() {
               </span>
             </div>
 
-            {/* Cost per hour (BRL currency mask) */}
+            {/* ══════ FIELD 3 — Cost per hour ══════ */}
             <div
               className={`calc-field ${
-                error && hasInteracted ? "has-error" : ""
+                error && hasInteracted && errorFields.includes("custo por hora") ? "has-error" : ""
               } ${costRaw > 0 ? "is-valid" : ""}`}
             >
               <label htmlFor="cost-per-hour" className="calc-label">
+                <span className="calc-step-badge">3</span>
                 <DollarSign className="label-icon" strokeWidth={2} />
-                Custo da hora de trabalho (R$)
+                <span className="calc-label-text">
+                  Custo da hora de trabalho (R$)
+                </span>
                 <span
                   className="tooltip-trigger"
                   onClick={() => toggleTooltip("cost")}
@@ -945,6 +1012,7 @@ function CalculatorSection() {
                   </span>
                 </span>
               </label>
+              <p className="calc-helper">{FIELD_HELPERS.cost}</p>
               <div className="calc-input-wrapper">
                 <input
                   id="cost-per-hour"
@@ -971,6 +1039,15 @@ function CalculatorSection() {
               </span>
             </div>
 
+            {/* ── Summary preview ── */}
+            {filledCount === 3 && !result && (
+              <div className="calc-summary animate-result-reveal">
+                <p className="calc-summary-text">
+                  <strong>Resumo:</strong> {hoursPerDay}h/dia × {daysPerWeek} dias/semana × {costDisplay}/hora
+                </p>
+              </div>
+            )}
+
             {/* Calculate button with tactile feedback */}
             <button
               onClick={handleCalcClick}
@@ -978,14 +1055,18 @@ function CalculatorSection() {
                 btnState === "pressing" ? "btn-pressing" : ""
               } ${btnState === "rebounding" ? "btn-rebounding" : ""}`}
             >
-              Calcular
+              <span className="btn-label">Calcular Economia</span>
+              <ArrowRight className="w-4 h-4 opacity-70 ml-2" />
             </button>
 
-            {/* Error message */}
+            {/* Error message — specific fields */}
             {error && hasInteracted && (
               <div className="calc-error animate-result-reveal">
                 <AlertCircle strokeWidth={2.5} />
-                Preencha todos os campos para calcular.
+                <span>
+                  Informe{" "}
+                  <strong>{errorFields.join(", ")}</strong> para ver o resultado.
+                </span>
               </div>
             )}
           </div>
@@ -1016,7 +1097,7 @@ function CalculatorSection() {
                   strokeWidth={2.5}
                 />
                 <span className="font-bold text-fc-black text-lg tracking-[-0.02em]">
-                  Resultado
+                  Seu Resultado
                 </span>
               </div>
 
@@ -1031,10 +1112,29 @@ function CalculatorSection() {
                 </div>
                 <div className="result-metric">
                   <p className="result-metric-label">
-                    Dinheiro economizado/mês
+                    Economia mensal (R$)
                   </p>
                   <p className="result-metric-value text-fc-red">
                     <CountUp value={result.money.toFixed(2)} prefix="R$ " decimals={2} />
+                  </p>
+                </div>
+              </div>
+
+              {/* Annual projection */}
+              <div className="result-annual">
+                <div className="result-annual-inner">
+                  <p className="result-annual-label">
+                    Projeção anual (12 meses)
+                  </p>
+                  <p className="result-annual-value">
+                    <CountUp
+                      value={(result.money * 12).toFixed(2)}
+                      prefix="R$ "
+                      decimals={2}
+                    />
+                    <span className="result-annual-hours">
+                      / {Math.round(result.hours * 12)}h
+                    </span>
                   </p>
                 </div>
               </div>
@@ -1045,7 +1145,10 @@ function CalculatorSection() {
                 <strong>
                   R$ {result.money.toFixed(2).replace(".", ",")}
                 </strong>{" "}
-                por mês.
+                por mês — isso são{" "}
+                <strong>
+                  R$ {(result.money * 12).toFixed(2).replace(".", ",")} por ano
+                </strong>.
               </div>
 
               <a
