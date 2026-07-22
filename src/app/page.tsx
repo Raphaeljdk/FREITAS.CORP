@@ -36,8 +36,8 @@ const WHATSAPP_DEFAULT_MSG = encodeURIComponent(
 );
 const WHATSAPP_BASE_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=`;
 const LINKEDIN_URL =
-  "https://www.linkedin.com/in/raphael-freitas-dos-santos";
-const GITHUB_URL = "https://github.com/raphaelfreitas";
+  "https://www.linkedin.com/in/raphael-freitas-dos-santos-a42704260/";
+const GITHUB_URL = "https://github.com/Raphaeljdk";
 
 const NAV_LINKS = [
   { label: "Início", href: "#inicio" },
@@ -58,7 +58,7 @@ const SERVICES = [
     icon: Settings,
     title: "Sistemas Web",
     description:
-      "Sistemas personalizados para controle financeiro, estoque, agendamento online e gestão completa do seu negócio.",
+      "Sistemas web automatizados para controle financeiro, estoque, agendamento online e gestão completa do seu negócio — com automação integrada.",
   },
   {
     icon: Zap,
@@ -549,7 +549,7 @@ function HeroSection() {
           className="text-lg sm:text-xl text-fc-gray-text mb-10 max-w-2xl mx-auto leading-relaxed animate-fade-in"
           style={{ animationDelay: "0.55s" }}
         >
-          Sites, sistemas web e automações em Python para pequenas e micro
+          Sites, sistemas web automatizados e automações em Python para pequenas e micro
           empresas que querem crescer com tecnologia.
         </p>
 
@@ -1296,8 +1296,10 @@ function AboutSection() {
         </p>
         <p className="text-fc-gray-text text-lg leading-relaxed mb-8 max-w-lg mx-auto">
           Sou desenvolvedor de software especializado em Python e tecnologias
-          web. Meu objetivo é ajudar pequenas empresas a usarem tecnologia de
-          forma simples e eficaz para resolver problemas reais do dia a dia.
+          web. Crio desde sites e sistemas web automatizados até automações
+          inteligentes que eliminam tarefas repetitivas. Meu objetivo é ajudar
+          pequenas empresas a usarem tecnologia de forma simples e eficaz
+          para resolver problemas reais do dia a dia.
         </p>
 
         <div className="flex items-center justify-center gap-3">

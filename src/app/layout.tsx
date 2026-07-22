@@ -13,14 +13,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Freitas.corp — Sites, Sistemas Web e Automações em Python",
+  title: "Freitas.corp — Sites, Sistemas Web Automatizados e Automações em Python",
   description:
-    "Transformamos problemas em soluções inteligentes. Sites, sistemas web e automações em Python para pequenas e micro empresas que querem crescer com tecnologia.",
+    "Transformamos problemas em soluções inteligentes. Sites, sistemas web automatizados e automações em Python para pequenas e micro empresas que querem crescer com tecnologia.",
   keywords: [
     "Freitas.corp",
     "desenvolvimento de software",
     "sites web",
-    "sistemas web",
+    "sistemas web automatizados",
     "automação Python",
     "pequenas empresas",
     "tecnologia",
@@ -30,9 +30,9 @@ export const metadata: Metadata = {
     icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='12' fill='%23CC0000'/><text x='50' y='72' font-family='Arial,sans-serif' font-size='64' font-weight='bold' fill='white' text-anchor='middle'>F</text></svg>",
   },
   openGraph: {
-    title: "Freitas.corp — Sites, Sistemas Web e Automações em Python",
+    title: "Freitas.corp — Sites, Sistemas Web Automatizados e Automações em Python",
     description:
-      "Transformamos problemas em soluções inteligentes. Sites, sistemas web e automações para pequenas empresas.",
+      "Transformamos problemas em soluções inteligentes. Sites, sistemas web automatizados e automações para pequenas empresas.",
     siteName: "Freitas.corp",
     type: "website",
     locale: "pt_BR",
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Freitas.corp — Soluções em Software",
     description:
-      "Sites, sistemas web e automações em Python para pequenas e micro empresas.",
+      "Sites, sistemas web automatizados e automações em Python para pequenas e micro empresas.",
   },
 };
 
