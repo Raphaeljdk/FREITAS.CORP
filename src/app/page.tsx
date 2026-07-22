@@ -18,6 +18,12 @@ import {
   Clock,
   DollarSign,
   CalendarDays,
+  Info,
+  Check,
+  MessageSquare,
+  Search,
+  Code,
+  Rocket,
 } from "lucide-react";
 
 /* ============================================
@@ -29,7 +35,8 @@ const WHATSAPP_DEFAULT_MSG = encodeURIComponent(
   "Olá Raphael, preciso de uma solução de software"
 );
 const WHATSAPP_BASE_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=`;
-const LINKEDIN_URL = "https://www.linkedin.com/in/raphael-freitas-dos-santos";
+const LINKEDIN_URL =
+  "https://www.linkedin.com/in/raphael-freitas-dos-santos";
 const GITHUB_URL = "https://github.com/raphaelfreitas";
 
 const NAV_LINKS = [
@@ -68,8 +75,17 @@ const STEPS = [
   "Você recebe tudo funcionando",
 ];
 
+const STEP_ICONS = [MessageSquare, Search, Code, Rocket];
+
+const TOOLTIP_TEXTS: Record<string, string> = {
+  hours: "Tempo que você gasta diariamente com tarefas repetitivas que poderiam ser automatizadas",
+  days: "Frequência semanal dessas tarefas",
+  cost: "Quanto vale sua hora de trabalho? Some salário + encargos",
+};
+
 /* ============================================
    INTERSECTION OBSERVER HOOK
+   Enhanced with circle-reveal observer
    ============================================ */
 
 function useSectionReveal() {
@@ -79,20 +95,42 @@ function useSectionReveal() {
     const el = ref.current;
     if (!el) return;
 
-    const observer = new IntersectionObserver(
+    const sectionObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add("section-visible");
-            observer.unobserve(entry.target);
+            sectionObserver.unobserve(entry.target);
           }
         });
       },
       { threshold: 0.06, rootMargin: "0px 0px -30px 0px" }
     );
 
-    el.querySelectorAll(".reveal-section").forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
+    el.querySelectorAll(".reveal-section").forEach((s) =>
+      sectionObserver.observe(s)
+    );
+
+    const circleObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("circle-visible");
+            circleObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.3 }
+    );
+
+    el.querySelectorAll(".reveal-circle").forEach((s) =>
+      circleObserver.observe(s)
+    );
+
+    return () => {
+      sectionObserver.disconnect();
+      circleObserver.disconnect();
+    };
   }, []);
 
   return ref;
@@ -121,34 +159,39 @@ function createRipple(e: React.MouseEvent<HTMLElement>) {
 
 /* ============================================
    3D CARD TILT (mouse move)
-   Subtle perspective tilt on service cards.
+   Elastic return via CSS transition.
    ============================================ */
 
 function useCardTilt() {
-  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    const card = e.currentTarget;
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      const card = e.currentTarget;
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
 
-    const rotateX = ((y - centerY) / centerY) * -4;
-    const rotateY = ((x - centerX) / centerX) * 4;
+      const rotateX = ((y - centerY) / centerY) * -4;
+      const rotateY = ((x - centerX) / centerX) * 4;
 
-    card.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-6px)`;
-  }, []);
+      card.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-6px)`;
+    },
+    []
+  );
 
-  const handleMouseLeave = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    e.currentTarget.style.transform = "";
-  }, []);
+  const handleMouseLeave = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      e.currentTarget.style.transform = "";
+    },
+    []
+  );
 
   return { handleMouseMove, handleMouseLeave };
 }
 
 /* ============================================
    PAGE SCROLL PROGRESS
-   Thin red bar at top of viewport.
    ============================================ */
 
 function PageProgress() {
@@ -158,7 +201,8 @@ function PageProgress() {
     let ticking = false;
     const update = () => {
       const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
       setProgress(docHeight > 0 ? (scrollTop / docHeight) * 100 : 0);
       ticking = false;
     };
@@ -185,7 +229,39 @@ function PageProgress() {
 }
 
 /* ============================================
-   HEADER
+   PARALLAX DECORATIVE ELEMENTS
+   ============================================ */
+
+function ParallaxElements() {
+  useEffect(() => {
+    const els = document.querySelectorAll(".parallax-element");
+    let ticking = false;
+
+    const onScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          const scrollY = window.scrollY;
+          els.forEach((el) => {
+            const speed = parseFloat(
+              (el as HTMLElement).dataset.speed || "0.1"
+            );
+            (el as HTMLElement).style.transform = `translateY(${scrollY * speed}px)`;
+          });
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return null;
+}
+
+/* ============================================
+   HEADER (debounced scroll)
    ============================================ */
 
 function Header() {
@@ -195,30 +271,41 @@ function Header() {
 
   useEffect(() => {
     let ticking = false;
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+
     const handleScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          setScrolled(window.scrollY > 50);
-          const ids = NAV_LINKS.map((l) => l.href.replace("#", ""));
-          for (let i = ids.length - 1; i >= 0; i--) {
-            const el = document.getElementById(ids[i]);
-            if (el && el.getBoundingClientRect().top <= 120) {
-              setActiveSection(ids[i]);
-              break;
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        if (!ticking) {
+          requestAnimationFrame(() => {
+            setScrolled(window.scrollY > 50);
+            const ids = NAV_LINKS.map((l) => l.href.replace("#", ""));
+            for (let i = ids.length - 1; i >= 0; i--) {
+              const el = document.getElementById(ids[i]);
+              if (el && el.getBoundingClientRect().top <= 120) {
+                setActiveSection(ids[i]);
+                break;
+              }
             }
-          }
-          ticking = false;
-        });
-        ticking = true;
-      }
+            ticking = false;
+          });
+          ticking = true;
+        }
+      }, 10);
     };
+
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (debounceTimer) clearTimeout(debounceTimer);
+    };
   }, []);
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [mobileOpen]);
 
   const scrollTo = useCallback((href: string) => {
@@ -237,7 +324,10 @@ function Header() {
         <div className="mx-auto max-w-7xl flex items-center justify-between px-6 lg:px-8 h-16">
           <a
             href="#inicio"
-            onClick={(e) => { e.preventDefault(); scrollTo("#inicio"); }}
+            onClick={(e) => {
+              e.preventDefault();
+              scrollTo("#inicio");
+            }}
             className="text-fc-white text-xl font-bold tracking-tight relative z-10"
           >
             Freitas<span className="text-fc-red">.corp</span>
@@ -245,12 +335,16 @@ function Header() {
 
           <nav className="hidden md:flex items-center gap-8">
             {NAV_LINKS.map((link) => {
-              const isActive = activeSection === link.href.replace("#", "");
+              const isActive =
+                activeSection === link.href.replace("#", "");
               return (
                 <a
                   key={link.href}
                   href={link.href}
-                  onClick={(e) => { e.preventDefault(); scrollTo(link.href); }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollTo(link.href);
+                  }}
                   className={`nav-link-desktop ${isActive ? "is-active" : ""}`}
                 >
                   {link.label}
@@ -269,7 +363,10 @@ function Header() {
         </div>
       </header>
 
-      <div className="mobile-overlay" data-open={mobileOpen ? "true" : "false"}>
+      <div
+        className="mobile-overlay"
+        data-open={mobileOpen ? "true" : "false"}
+      >
         <button
           className="absolute top-4 right-6 text-fc-white/50 hover:text-fc-white p-2 transition-colors duration-200"
           onClick={() => setMobileOpen(false)}
@@ -279,12 +376,16 @@ function Header() {
         </button>
         <nav className="flex flex-col items-center gap-7">
           {NAV_LINKS.map((link) => {
-            const isActive = activeSection === link.href.replace("#", "");
+            const isActive =
+              activeSection === link.href.replace("#", "");
             return (
               <a
                 key={link.href}
                 href={link.href}
-                onClick={(e) => { e.preventDefault(); scrollTo(link.href); }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollTo(link.href);
+                }}
                 className={`nav-link-mobile ${isActive ? "is-active" : ""}`}
               >
                 {link.label}
@@ -299,18 +400,118 @@ function Header() {
 
 /* ============================================
    HERO SECTION
+   Particles, cursor glow, parallax elements,
+   gradient text.
    ============================================ */
 
 function HeroSection() {
+  const heroRef = useRef<HTMLElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    const glow = glowRef.current;
+    if (!hero || !glow) return;
+
+    const handleMove = (e: MouseEvent) => {
+      const rect = hero.getBoundingClientRect();
+      glow.style.left = `${e.clientX - rect.left - 150}px`;
+      glow.style.top = `${e.clientY - rect.top - 150}px`;
+    };
+
+    hero.addEventListener("mousemove", handleMove);
+    return () => hero.removeEventListener("mousemove", handleMove);
+  }, []);
+
   const scrollTo = useCallback((href: string) => {
     const el = document.getElementById(href.replace("#", ""));
     if (el) el.scrollIntoView({ behavior: "smooth" });
   }, []);
 
   return (
-    <section id="inicio" className="hero-section">
+    <section ref={heroRef} id="inicio" className="hero-section">
+      {/* Particle system */}
+      <div className="hero-particles" aria-hidden="true">
+        {Array.from({ length: 12 }).map((_, i) => (
+          <div
+            key={i}
+            className="hero-particle"
+            style={{
+              width: `${200 + (i % 5) * 100}px`,
+              height: `${200 + (i % 5) * 100}px`,
+              top: `${10 + (i * 7) % 60}%`,
+              left: `${5 + (i * 13) % 80}%`,
+              opacity: `${0.05 + (i % 3) * 0.05}`,
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Cursor glow */}
+      <div ref={glowRef} className="hero-cursor-glow" aria-hidden="true" />
+
+      {/* Parallax decorative elements */}
+      <div
+        className="parallax-element"
+        data-speed="0.03"
+        style={{
+          position: "absolute",
+          top: "20%",
+          left: "10%",
+          width: "6px",
+          height: "6px",
+          borderRadius: "50%",
+          background: "rgba(255,255,255,0.08)",
+        }}
+        aria-hidden="true"
+      />
+      <div
+        className="parallax-element"
+        data-speed="-0.05"
+        style={{
+          position: "absolute",
+          top: "60%",
+          right: "15%",
+          width: "40px",
+          height: "1px",
+          background: "rgba(255,255,255,0.06)",
+          transform: "rotate(45deg)",
+        }}
+        aria-hidden="true"
+      />
+      <div
+        className="parallax-element"
+        data-speed="0.04"
+        style={{
+          position: "absolute",
+          top: "75%",
+          left: "25%",
+          width: "1px",
+          height: "30px",
+          background: "rgba(255,255,255,0.05)",
+        }}
+        aria-hidden="true"
+      />
+      <div
+        className="parallax-element"
+        data-speed="-0.03"
+        style={{
+          position: "absolute",
+          top: "30%",
+          right: "30%",
+          width: "8px",
+          height: "8px",
+          borderRadius: "50%",
+          border: "1px solid rgba(255,255,255,0.06)",
+        }}
+        aria-hidden="true"
+      />
+
       <div className="relative z-10 max-w-3xl">
-        <div className="hero-chip mb-8 animate-fade-in" style={{ animationDelay: "0.15s" }}>
+        <div
+          className="hero-chip mb-8 animate-fade-in"
+          style={{ animationDelay: "0.15s" }}
+        >
           <span className="chip-dot" />
           <span className="text-fc-gray-light text-sm font-medium">
             Software sob medida para seu negócio
@@ -321,8 +522,12 @@ function HeroSection() {
           className="text-4xl sm:text-5xl md:text-[3.5rem] lg:text-6xl font-bold text-fc-white leading-[1.06] tracking-[-0.04em] mb-6 animate-reveal-up"
           style={{ animationDelay: "0.25s" }}
         >
-          Transformamos Problemas em{" "}
-          <span className="hero-accent text-fc-red">Soluções Inteligentes</span>
+          <span className="gradient-text-hero">
+            Transformamos Problemas em
+          </span>{" "}
+          <span className="hero-accent text-fc-red">
+            Soluções Inteligentes
+          </span>
         </h1>
 
         <p
@@ -342,7 +547,9 @@ function HeroSection() {
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-primary"
-            onClick={createRipple as unknown as React.MouseEventHandler<HTMLAnchorElement>}
+            onClick={
+              createRipple as unknown as React.MouseEventHandler<HTMLAnchorElement>
+            }
           >
             <Phone className="w-5 h-5" strokeWidth={2} />
             Falar com Especialista
@@ -383,8 +590,8 @@ function ServiceCard({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
     >
-      {/* Shimmer layer */}
-      <div className="card-shimmer" />
+      {/* Diagonal shimmer layer */}
+      <div className="card-shimmer diagonal-shimmer" />
       <service.icon
         className="card-icon w-12 h-12 text-fc-red mb-6 relative z-10"
         strokeWidth={1.5}
@@ -420,27 +627,130 @@ function ServicesSection() {
 }
 
 /* ============================================
+   COUNT-UP ANIMATION
+   ============================================ */
+
+function CountUp({
+  value,
+  suffix = "",
+  prefix = "",
+  decimals = 1,
+}: {
+  value: string;
+  suffix?: string;
+  prefix?: string;
+  decimals?: number;
+}) {
+  const [display, setDisplay] = useState(value);
+  const prevValue = useRef(value);
+
+  useEffect(() => {
+    const start = parseFloat(prevValue.current.replace(",", ".")) || 0;
+    const end = parseFloat(value.replace(",", ".")) || 0;
+    const duration = 600;
+    const startTime = performance.now();
+
+    const animate = (currentTime: number) => {
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = start + (end - start) * eased;
+      setDisplay(current.toFixed(decimals).replace(".", ","));
+      if (progress < 1) requestAnimationFrame(animate);
+    };
+
+    requestAnimationFrame(animate);
+    prevValue.current = value;
+  }, [value, decimals]);
+
+  return (
+    <span className="count-up-value">
+      {prefix}{display}{suffix}
+    </span>
+  );
+}
+
+/* ============================================
    CALCULATOR SECTION
-   Enhanced form with labeled fields,
-   icons, validation states, and animated
-   result card with counter-style values.
+   Enhanced: currency mask, tooltips, validation
+   success states, skeleton loading, count-up,
+   tactile button, negative prevention, micro-toast,
+   accessibility.
    ============================================ */
 
 function CalculatorSection() {
   const [hoursPerDay, setHoursPerDay] = useState("");
   const [daysPerWeek, setDaysPerWeek] = useState("");
-  const [costPerHour, setCostPerHour] = useState("");
+  const [costDisplay, setCostDisplay] = useState("");
+  const [costRaw, setCostRaw] = useState<number>(0);
   const [result, setResult] = useState<{
     hours: number;
     money: number;
   } | null>(null);
   const [error, setError] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
+  const [showSkeleton, setShowSkeleton] = useState(false);
+  const [tooltipVisible, setTooltipVisible] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState("");
+  const [btnState, setBtnState] = useState<
+    "idle" | "pressing" | "rebounding"
+  >("idle");
+
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToastMessage(""), 2500);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const showTooltip = useCallback((id: string) => setTooltipVisible(id), []);
+  const hideTooltip = useCallback(() => setTooltipVisible(null), []);
+  const toggleTooltip = useCallback((id: string) => {
+    setTooltipVisible((prev) => (prev === id ? null : id));
+  }, []);
+
+  const formatBRL = (cents: number): string => {
+    return `R$ ${(cents / 100).toFixed(2).replace(".", ",")}`;
+  };
+
+  const parseBRL = (formatted: string): number => {
+    return parseInt(formatted.replace(/[^\d]/g, "")) || 0;
+  };
+
+  const isFieldValid = (value: string): boolean => {
+    const num = parseFloat(value);
+    return !isNaN(num) && num > 0;
+  };
+
+  const sanitizeValue = (
+    value: string,
+    setter: (v: string) => void,
+    fieldName: string
+  ): boolean => {
+    const num = parseFloat(value);
+    if (num < 0) {
+      setter("0");
+      showToast(`Valor de ${fieldName} ajustado automaticamente para zero`);
+      return true;
+    }
+    return false;
+  };
+
+  const clearError = useCallback(() => {
+    if (error) setError(false);
+  }, [error]);
 
   const calculate = useCallback(() => {
     const h = parseFloat(hoursPerDay);
     const d = parseFloat(daysPerWeek);
-    const c = parseFloat(costPerHour);
+    const c = costRaw;
 
     setHasInteracted(true);
 
@@ -451,15 +761,26 @@ function CalculatorSection() {
     }
 
     setError(false);
-    const hoursMonth = h * d * 4.33;
-    const moneyMonth = hoursMonth * c;
-    setResult({ hours: hoursMonth, money: moneyMonth });
-  }, [hoursPerDay, daysPerWeek, costPerHour]);
+    setShowSkeleton(true);
+    setResult(null);
 
-  // Clear error when user starts typing
-  const clearError = useCallback(() => {
-    if (error) setError(false);
-  }, [error]);
+    setTimeout(() => {
+      const hoursMonth = h * d * 4.33;
+      const moneyMonth = hoursMonth * c;
+      setResult({ hours: hoursMonth, money: moneyMonth });
+      setShowSkeleton(false);
+    }, 600);
+  }, [hoursPerDay, daysPerWeek, costRaw]);
+
+  const handleCalcClick = (e: React.MouseEvent<HTMLElement>) => {
+    createRipple(e);
+    setBtnState("pressing");
+    setTimeout(() => setBtnState("rebounding"), 100);
+    setTimeout(() => {
+      setBtnState("idle");
+      calculate();
+    }, 250);
+  };
 
   const dynamicWhatsAppMsg = encodeURIComponent(
     `Olá Raphael! Com uma automação eu economizaria R$ ${result?.money.toFixed(2).replace(".", ",")} por mês. Gostaria de saber mais.`
@@ -481,10 +802,33 @@ function CalculatorSection() {
         <div className="reveal-section calc-card">
           <div>
             {/* Hours per day */}
-            <div className={`calc-field ${error && hasInteracted ? "has-error" : ""}`}>
+            <div
+              className={`calc-field ${
+                error && hasInteracted ? "has-error" : ""
+              } ${
+                isFieldValid(hoursPerDay) && hoursPerDay !== ""
+                  ? "is-valid"
+                  : ""
+              }`}
+            >
               <label htmlFor="hours-per-day" className="calc-label">
                 <Clock className="label-icon" strokeWidth={2} />
                 Horas gastas por dia com tarefas manuais
+                <span
+                  className="tooltip-trigger"
+                  onClick={() => toggleTooltip("hours")}
+                  onMouseEnter={() => showTooltip("hours")}
+                  onMouseLeave={() => hideTooltip()}
+                >
+                  <Info className="w-3.5 h-3.5" />
+                  <span
+                    className={`tooltip-content ${
+                      tooltipVisible === "hours" ? "visible" : ""
+                    }`}
+                  >
+                    {TOOLTIP_TEXTS.hours}
+                  </span>
+                </span>
               </label>
               <div className="calc-input-wrapper">
                 <input
@@ -494,19 +838,56 @@ function CalculatorSection() {
                   min="0"
                   placeholder="Ex: 3"
                   value={hoursPerDay}
-                  onChange={(e) => { clearError(); setHoursPerDay(e.target.value); }}
+                  onChange={(e) => {
+                    if (!sanitizeValue(e.target.value, setHoursPerDay, "horas")) {
+                      clearError();
+                      setHoursPerDay(e.target.value);
+                    }
+                  }}
                   className="calc-input"
                   aria-describedby="hours-help"
                 />
+                <span
+                  className={`valid-check ${
+                    isFieldValid(hoursPerDay) && hoursPerDay ? "show" : ""
+                  }`}
+                >
+                  <Check strokeWidth={3} />
+                </span>
               </div>
-              <span id="hours-help" className="sr-only">Meia hora, 0.5</span>
+              <span id="hours-help" className="sr-only">
+                Meia hora, 0.5
+              </span>
             </div>
 
             {/* Days per week */}
-            <div className={`calc-field ${error && hasInteracted ? "has-error" : ""}`}>
+            <div
+              className={`calc-field ${
+                error && hasInteracted ? "has-error" : ""
+              } ${
+                isFieldValid(daysPerWeek) && daysPerWeek !== ""
+                  ? "is-valid"
+                  : ""
+              }`}
+            >
               <label htmlFor="days-per-week" className="calc-label">
                 <CalendarDays className="label-icon" strokeWidth={2} />
                 Dias por semana que realiza essas tarefas
+                <span
+                  className="tooltip-trigger"
+                  onClick={() => toggleTooltip("days")}
+                  onMouseEnter={() => showTooltip("days")}
+                  onMouseLeave={() => hideTooltip()}
+                >
+                  <Info className="w-3.5 h-3.5" />
+                  <span
+                    className={`tooltip-content ${
+                      tooltipVisible === "days" ? "visible" : ""
+                    }`}
+                  >
+                    {TOOLTIP_TEXTS.days}
+                  </span>
+                </span>
               </label>
               <div className="calc-input-wrapper">
                 <input
@@ -517,39 +898,85 @@ function CalculatorSection() {
                   step="1"
                   placeholder="Ex: 5"
                   value={daysPerWeek}
-                  onChange={(e) => { clearError(); setDaysPerWeek(e.target.value); }}
+                  onChange={(e) => {
+                    if (!sanitizeValue(e.target.value, setDaysPerWeek, "dias")) {
+                      clearError();
+                      setDaysPerWeek(e.target.value);
+                    }
+                  }}
                   className="calc-input"
+                  aria-describedby="days-help"
                 />
+                <span
+                  className={`valid-check ${
+                    isFieldValid(daysPerWeek) && daysPerWeek ? "show" : ""
+                  }`}
+                >
+                  <Check strokeWidth={3} />
+                </span>
               </div>
+              <span id="days-help" className="sr-only">
+                De 1 a 7 dias por semana
+              </span>
             </div>
 
-            {/* Cost per hour */}
-            <div className={`calc-field ${error && hasInteracted ? "has-error" : ""}`}>
+            {/* Cost per hour (BRL currency mask) */}
+            <div
+              className={`calc-field ${
+                error && hasInteracted ? "has-error" : ""
+              } ${costRaw > 0 ? "is-valid" : ""}`}
+            >
               <label htmlFor="cost-per-hour" className="calc-label">
                 <DollarSign className="label-icon" strokeWidth={2} />
                 Custo da hora de trabalho (R$)
+                <span
+                  className="tooltip-trigger"
+                  onClick={() => toggleTooltip("cost")}
+                  onMouseEnter={() => showTooltip("cost")}
+                  onMouseLeave={() => hideTooltip()}
+                >
+                  <Info className="w-3.5 h-3.5" />
+                  <span
+                    className={`tooltip-content ${
+                      tooltipVisible === "cost" ? "visible" : ""
+                    }`}
+                  >
+                    {TOOLTIP_TEXTS.cost}
+                  </span>
+                </span>
               </label>
               <div className="calc-input-wrapper">
                 <input
                   id="cost-per-hour"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  placeholder="Ex: 50.00"
-                  value={costPerHour}
-                  onChange={(e) => { clearError(); setCostPerHour(e.target.value); }}
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="R$ 0,00"
+                  value={costDisplay || ""}
+                  onChange={(e) => {
+                    const raw = parseBRL(e.target.value);
+                    setCostDisplay(raw > 0 ? formatBRL(raw) : "");
+                    setCostRaw(raw / 100);
+                    clearError();
+                  }}
+                  onFocus={(e) => e.target.select()}
                   className="calc-input"
+                  aria-describedby="cost-help"
                 />
+                <span className={`valid-check ${costRaw > 0 ? "show" : ""}`}>
+                  <Check strokeWidth={3} />
+                </span>
               </div>
+              <span id="cost-help" className="sr-only">
+                Valor em reais por hora
+              </span>
             </div>
 
-            {/* Calculate */}
+            {/* Calculate button with tactile feedback */}
             <button
-              onClick={(e) => {
-                createRipple(e as unknown as React.MouseEvent<HTMLElement>);
-                calculate();
-              }}
-              className="btn btn-primary w-full mt-2"
+              onClick={handleCalcClick}
+              className={`btn btn-primary w-full mt-2 ${
+                btnState === "pressing" ? "btn-pressing" : ""
+              } ${btnState === "rebounding" ? "btn-rebounding" : ""}`}
             >
               Calcular
             </button>
@@ -563,9 +990,26 @@ function CalculatorSection() {
             )}
           </div>
 
+          {/* Skeleton loading */}
+          {showSkeleton && (
+            <div className="skeleton-card mt-8">
+              <div className="skeleton-bar" style={{ width: "40%" }} />
+              <div className="flex gap-4">
+                <div className="skeleton-bar" style={{ width: "48%", height: "60px" }} />
+                <div className="skeleton-bar" style={{ width: "48%", height: "60px" }} />
+              </div>
+              <div className="skeleton-bar" style={{ width: "80%" }} />
+              <div className="skeleton-bar" style={{ width: "100%", height: "48px" }} />
+            </div>
+          )}
+
           {/* Result Card */}
           {result && (
-            <div className="result-card mt-8 p-6 sm:p-8 animate-result-reveal">
+            <div
+              className="result-card mt-8 p-6 sm:p-8 animate-result-reveal"
+              role="status"
+              aria-live="polite"
+            >
               <div className="flex items-center gap-2.5 mb-5">
                 <CheckCircle
                   className="w-5 h-5 text-fc-whatsapp flex-shrink-0"
@@ -582,7 +1026,7 @@ function CalculatorSection() {
                     Horas economizadas/mês
                   </p>
                   <p className="result-metric-value text-fc-black">
-                    {result.hours.toFixed(1)}h
+                    <CountUp value={result.hours.toFixed(1)} suffix="h" />
                   </p>
                 </div>
                 <div className="result-metric">
@@ -590,7 +1034,7 @@ function CalculatorSection() {
                     Dinheiro economizado/mês
                   </p>
                   <p className="result-metric-value text-fc-red">
-                    R$ {result.money.toFixed(2).replace(".", ",")}
+                    <CountUp value={result.money.toFixed(2)} prefix="R$ " decimals={2} />
                   </p>
                 </div>
               </div>
@@ -609,7 +1053,9 @@ function CalculatorSection() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-whatsapp w-full"
-                onClick={createRipple as unknown as React.MouseEventHandler<HTMLAnchorElement>}
+                onClick={
+                  createRipple as unknown as React.MouseEventHandler<HTMLAnchorElement>
+                }
               >
                 Quero Automatizar Agora
                 <ArrowRight className="w-4 h-4 opacity-60" />
@@ -618,12 +1064,24 @@ function CalculatorSection() {
           )}
         </div>
       </div>
+
+      {/* Micro toast */}
+      {toastMessage && (
+        <div
+          className={`micro-toast ${toastMessage ? "visible" : ""}`}
+          role="status"
+          aria-live="polite"
+        >
+          {toastMessage}
+        </div>
+      )}
     </section>
   );
 }
 
 /* ============================================
    HOW IT WORKS
+   Shimmer line, step icons, circular reveal.
    ============================================ */
 
 function HowItWorksSection() {
@@ -636,22 +1094,39 @@ function HowItWorksSection() {
         </div>
 
         <div className="reveal-section relative stagger">
-          <div className="hidden md:block step-connector-line left-[18%] right-[18%]" />
+          <div
+            className="hidden md:block shimmer-line-flow"
+            style={{
+              position: "absolute",
+              top: "2.375rem",
+              left: "18%",
+              right: "18%",
+            }}
+          />
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-6">
-            {STEPS.map((step, idx) => (
-              <div
-                key={idx}
-                className="reveal-section step-item group"
-                style={{ "--reveal-delay": `${idx * 120}ms` } as React.CSSProperties}
-              >
-                <span className="step-watermark">
-                  {String(idx + 1).padStart(2, "0")}
-                </span>
-                <div className="step-circle mb-6 mx-auto">{idx + 1}</div>
-                <p className="step-text">{step}</p>
-              </div>
-            ))}
+            {STEPS.map((step, idx) => {
+              const StepIcon = STEP_ICONS[idx];
+              return (
+                <div
+                  key={idx}
+                  className="reveal-section step-item group"
+                  style={{ "--reveal-delay": `${idx * 120}ms` } as React.CSSProperties}
+                >
+                  <span
+                    className="step-watermark reveal-circle"
+                    style={{ "--reveal-delay": `${idx * 120}ms` } as React.CSSProperties}
+                  >
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <div className="step-circle mb-6 mx-auto">{idx + 1}</div>
+                  <div className="step-icon-wrapper">
+                    <StepIcon className="w-4 h-4" strokeWidth={1.5} />
+                  </div>
+                  <p className="step-text">{step}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -683,7 +1158,9 @@ function GuaranteeSection() {
           target="_blank"
           rel="noopener noreferrer"
           className="btn btn-white"
-          onClick={createRipple as unknown as React.MouseEventHandler<HTMLAnchorElement>}
+          onClick={
+            createRipple as unknown as React.MouseEventHandler<HTMLAnchorElement>
+          }
         >
           Solicitar Orçamento
           <ArrowRight className="w-4 h-4 opacity-50" />
@@ -695,14 +1172,17 @@ function GuaranteeSection() {
 
 /* ============================================
    ABOUT SECTION
+   Rotating border avatar.
    ============================================ */
 
 function AboutSection() {
   return (
     <section id="contato" className="py-[var(--section-py)] px-6 bg-fc-white">
       <div className="max-w-2xl mx-auto text-center reveal-section">
-        <div className="about-avatar">
-          <span className="about-avatar-initials">RF</span>
+        <div className="avatar-ring-anim">
+          <div className="about-avatar">
+            <span className="about-avatar-initials">RF</span>
+          </div>
         </div>
 
         <h3 className="text-2xl font-bold text-fc-black mb-1 tracking-[-0.02em]">
@@ -744,11 +1224,13 @@ function AboutSection() {
 
 /* ============================================
    FOOTER
+   Gradient line at top.
    ============================================ */
 
 function Footer() {
   return (
     <footer className="bg-[#080808] py-6 px-6 mt-auto">
+      <div className="footer-gradient-line" aria-hidden="true" />
       <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
         <p className="text-[#444] text-sm tracking-wide">
           © 2026 Freitas.corp — Todos os direitos reservados.
@@ -807,6 +1289,7 @@ export default function HomePage() {
     <div ref={wrapperRef} className="min-h-screen flex flex-col">
       <PageProgress />
       <Header />
+      <ParallaxElements />
       <main className="flex-1">
         <HeroSection />
         <ServicesSection />
