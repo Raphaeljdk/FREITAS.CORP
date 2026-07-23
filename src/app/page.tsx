@@ -24,6 +24,13 @@ import {
   Search,
   Code,
   Rocket,
+  Mail,
+  ChevronDown,
+  Star,
+  Users,
+  Briefcase,
+  TrendingUp,
+  Globe,
 } from "lucide-react";
 
 /* ============================================
@@ -97,6 +104,48 @@ const STEP_LABELS = [
   { num: 2, title: "Frequência", short: "Dias" },
   { num: 3, title: "Custo/hora", short: "R$" },
 ];
+
+const STATS = [
+  { icon: Briefcase, value: 10, suffix: "+", label: "Projetos Entregues" },
+  { icon: Users, value: 100, suffix: "%", label: "Clientes Satisfeitos" },
+  { icon: TrendingUp, value: 3, suffix: "+", label: "Anos de Experiência" },
+  { icon: Globe, value: 24, suffix: "/7", label: "Suporte Dedicado" },
+];
+
+const TECH_STACK = [
+  { name: "Python", color: "#3776AB" },
+  { name: "React", color: "#61DAFB" },
+  { name: "Next.js", color: "#000000" },
+  { name: "TypeScript", color: "#3178C6" },
+  { name: "PostgreSQL", color: "#4169E1" },
+  { name: "Tailwind", color: "#06B6D4" },
+];
+
+const FAQ_ITEMS = [
+  {
+    q: "Quanto tempo leva para desenvolver um projeto?",
+    a: "Depende da complexidade. Um site institucional leva de 7 a 15 dias úteis. Sistemas web automatizados de 3 a 8 semanas. Na primeira conversa, definimos um cronograma claro com entregas parciais.",
+  },
+  {
+    q: "Vocês oferecem suporte após a entrega?",
+    a: "Sim. Todos os projetos incluem 30 dias de suporte gratuito. Após esse período, oferecemos planos de manutenção mensal para garantir que tudo continue funcionando perfeitamente.",
+  },
+  {
+    q: "Quanto custa um projeto?",
+    a: "Cada projeto é orçado de forma personalizada. O valor depende do escopo, funcionalidades e tempo de desenvolvimento. Solicite um orçamento gratuito pelo WhatsApp — sem compromisso.",
+  },
+  {
+    q: "Preciso ter conhecimento técnico?",
+    a: "Não. Nós cuidamos de toda a parte técnica. Você só precisa nos contar o que precisa, e nós entregamos a solução pronta para usar, com treinamento incluso.",
+  },
+  {
+    q: "Vocês trabalham com quais tecnologias?",
+    a: "Trabalhamos com Python, React, Next.js, TypeScript, PostgreSQL, Tailwind CSS e outras tecnologias modernas. Escolhemos a melhor stack para cada projeto.",
+  },
+];
+
+const PHONE_DISPLAY = "(11) 94737-4151";
+const EMAIL_DISPLAY = "contato@freitascorp.com";
 
 /* ============================================
    INTERSECTION OBSERVER HOOK
@@ -203,6 +252,42 @@ function useCardTilt() {
   );
 
   return { handleMouseMove, handleMouseLeave };
+}
+
+/* ============================================
+   ANIMATED COUNTER HOOK
+   ============================================ */
+
+function useCountUp(target: number, duration = 1500) {
+  const [count, setCount] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+  const hasAnimated = useRef(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasAnimated.current) {
+          hasAnimated.current = true;
+          const start = performance.now();
+          const step = (now: number) => {
+            const elapsed = now - start;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            setCount(Math.round(eased * target));
+            if (progress < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }
+      },
+      { threshold: 0.3 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [target, duration]);
+
+  return { count, ref };
 }
 
 /* ============================================
@@ -579,6 +664,64 @@ function HeroSection() {
           >
             Ver Soluções
           </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================
+   TRUST BAR — Stats + Tech Stack
+   ============================================ */
+
+function StatCard({ stat, index }: { stat: (typeof STATS)[0]; index: number }) {
+  const { count, ref } = useCountUp(stat.value, 1500 + index * 200);
+  const Icon = stat.icon;
+  return (
+    <div
+      className="reveal-section stat-card"
+      style={{ "--reveal-delay": `${index * 100}ms` } as React.CSSProperties}
+      ref={ref}
+    >
+      <div className="stat-icon-ring">
+        <Icon className="w-5 h-5 text-fc-red" strokeWidth={1.5} />
+      </div>
+      <p className="stat-value">
+        {count}
+        <span className="stat-suffix">{stat.suffix}</span>
+      </p>
+      <p className="stat-label">{stat.label}</p>
+    </div>
+  );
+}
+
+function TrustBarSection() {
+  return (
+    <section className="py-16 px-6 bg-fc-white border-b border-gray-100/80">
+      <div className="max-w-6xl mx-auto">
+        {/* Stats */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mb-12">
+          {STATS.map((stat, idx) => (
+            <StatCard key={stat.label} stat={stat} index={idx} />
+          ))}
+        </div>
+        {/* Tech stack */}
+        <div className="reveal-section text-center">
+          <p className="trust-label mb-4">Tecnologias que utilizamos</p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            {TECH_STACK.map((tech) => (
+              <span
+                key={tech.name}
+                className="tech-badge"
+              >
+                <span
+                  className="tech-dot"
+                  style={{ background: tech.color }}
+                />
+                {tech.name}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -1274,6 +1417,72 @@ function GuaranteeSection() {
 }
 
 /* ============================================
+   FAQ SECTION
+   ============================================ */
+
+function FAQItem({ item, index }: { item: (typeof FAQ_ITEMS)[0]; index: number }) {
+  const [open, setOpen] = useState(false);
+  const [contentHeight, setContentHeight] = useState(0);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (contentRef.current) {
+      setContentHeight(contentRef.current.scrollHeight);
+    }
+  }, [item.a]);
+
+  return (
+    <div
+      className={`faq-item reveal-section ${open ? "faq-open" : ""}`}
+      style={{ "--reveal-delay": `${index * 80}ms` } as React.CSSProperties}
+    >
+      <button
+        className="faq-question"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+      >
+        <span className="faq-q-text">{item.q}</span>
+        <ChevronDown
+          className={`faq-chevron ${open ? "faq-chevron-open" : ""}`}
+          strokeWidth={2}
+        />
+      </button>
+      <div
+        className="faq-answer-wrapper"
+        style={{
+          maxHeight: open ? `${contentHeight}px` : "0",
+        }}
+      >
+        <div className="faq-answer" ref={contentRef}>
+          {item.a}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FAQSection() {
+  return (
+    <section className="py-[var(--section-py)] px-6 bg-fc-gray">
+      <div className="max-w-2xl mx-auto">
+        <div className="reveal-section text-center mb-12">
+          <h2 className="section-heading">Perguntas Frequentes</h2>
+          <div className="section-accent-line" />
+          <p className="text-fc-gray-text text-lg mt-5">
+            Tire suas dúvidas sobre nossos serviços.
+          </p>
+        </div>
+        <div className="flex flex-col gap-3">
+          {FAQ_ITEMS.map((item, idx) => (
+            <FAQItem key={idx} item={item} index={idx} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================
    ABOUT SECTION
    Rotating border avatar.
    ============================================ */
@@ -1302,6 +1511,24 @@ function AboutSection() {
           para resolver problemas reais do dia a dia.
         </p>
 
+        {/* Contact Info */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
+          <a
+            href={`tel:+${WHATSAPP_NUMBER}`}
+            className="about-contact-item"
+          >
+            <Phone className="w-4 h-4 text-fc-red" strokeWidth={2} />
+            <span>{PHONE_DISPLAY}</span>
+          </a>
+          <a
+            href={`mailto:${EMAIL_DISPLAY}`}
+            className="about-contact-item"
+          >
+            <Mail className="w-4 h-4 text-fc-red" strokeWidth={2} />
+            <span>{EMAIL_DISPLAY}</span>
+          </a>
+        </div>
+
         <div className="flex items-center justify-center gap-3">
           <a
             href={LINKEDIN_URL}
@@ -1321,6 +1548,15 @@ function AboutSection() {
           >
             <Github className="w-[1.125rem] h-[1.125rem]" strokeWidth={1.5} />
           </a>
+          <a
+            href={`${WHATSAPP_BASE_URL}${WHATSAPP_DEFAULT_MSG}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="social-btn social-btn-whatsapp"
+            aria-label="WhatsApp"
+          >
+            <MessageCircle className="w-[1.125rem] h-[1.125rem]" strokeWidth={1.5} />
+          </a>
         </div>
       </div>
     </section>
@@ -1334,31 +1570,71 @@ function AboutSection() {
 
 function Footer() {
   return (
-    <footer className="bg-[#080808] py-6 px-6 mt-auto">
+    <footer className="bg-[#080808] py-8 px-6 mt-auto">
       <div className="footer-gradient-line" aria-hidden="true" />
-      <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p className="text-[#444] text-sm tracking-wide">
-          © 2026 Freitas.corp — Todos os direitos reservados.
-        </p>
-        <div className="flex items-center gap-2">
+      <div className="max-w-6xl mx-auto">
+        {/* Top row: brand + contact */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
           <a
-            href={LINKEDIN_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="footer-social-link"
-            aria-label="LinkedIn"
+            href="#inicio"
+            onClick={(e) => { e.preventDefault(); scrollTo("#inicio"); }}
+            className="text-white text-lg font-bold tracking-tight"
           >
-            <Linkedin className="w-[1.125rem] h-[1.125rem]" strokeWidth={1.5} />
+            Freitas<span className="text-fc-red">.corp</span>
           </a>
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="footer-social-link"
-            aria-label="GitHub"
-          >
-            <Github className="w-[1.125rem] h-[1.125rem]" strokeWidth={1.5} />
-          </a>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <a
+              href={`tel:+${WHATSAPP_NUMBER}`}
+              className="footer-link"
+            >
+              <Phone className="w-3.5 h-3.5" strokeWidth={2} />
+              {PHONE_DISPLAY}
+            </a>
+            <a
+              href={`mailto:${EMAIL_DISPLAY}`}
+              className="footer-link"
+            >
+              <Mail className="w-3.5 h-3.5" strokeWidth={2} />
+              {EMAIL_DISPLAY}
+            </a>
+          </div>
+        </div>
+        {/* Divider */}
+        <div className="h-px bg-white/5 mb-6" />
+        {/* Bottom row: copyright + socials */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-[#444] text-sm tracking-wide">
+            © {new Date().getFullYear()} Freitas.corp — Todos os direitos reservados.
+          </p>
+          <div className="flex items-center gap-2">
+            <a
+              href={LINKEDIN_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-social-link"
+              aria-label="LinkedIn"
+            >
+              <Linkedin className="w-[1.125rem] h-[1.125rem]" strokeWidth={1.5} />
+            </a>
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-social-link"
+              aria-label="GitHub"
+            >
+              <Github className="w-[1.125rem] h-[1.125rem]" strokeWidth={1.5} />
+            </a>
+            <a
+              href={`${WHATSAPP_BASE_URL}${WHATSAPP_DEFAULT_MSG}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-social-link"
+              aria-label="WhatsApp"
+            >
+              <MessageCircle className="w-[1.125rem] h-[1.125rem]" strokeWidth={1.5} />
+            </a>
+          </div>
         </div>
       </div>
     </footer>
@@ -1397,10 +1673,12 @@ export default function HomePage() {
       <ParallaxElements />
       <main className="flex-1">
         <HeroSection />
+        <TrustBarSection />
         <ServicesSection />
         <CalculatorSection />
         <HowItWorksSection />
         <GuaranteeSection />
+        <FAQSection />
         <AboutSection />
       </main>
       <Footer />
