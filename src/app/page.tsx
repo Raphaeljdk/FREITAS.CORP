@@ -106,10 +106,10 @@ const STEP_LABELS = [
 ];
 
 const STATS = [
-  { icon: Briefcase, value: 10, suffix: "+", label: "Projetos Entregues" },
-  { icon: Users, value: 100, suffix: "%", label: "Clientes Satisfeitos" },
+  { icon: Briefcase, value: 8, suffix: "+", label: "Projetos Desenvolvidos" },
+  { icon: Star, value: 100, suffix: "%", label: "Comprometimento" },
   { icon: TrendingUp, value: 3, suffix: "+", label: "Anos de Experiência" },
-  { icon: Globe, value: 24, suffix: "/7", label: "Suporte Dedicado" },
+  { icon: Globe, value: 24, suffix: "/7", label: "Disponibilidade" },
 ];
 
 const TECH_STACK = [
@@ -145,7 +145,7 @@ const FAQ_ITEMS = [
 ];
 
 const PHONE_DISPLAY = "(11) 94737-4151";
-const EMAIL_DISPLAY = "contato@freitascorp.com";
+const EMAIL_DISPLAY = "raphaelfreitasdossantos651@gmail.com";
 
 /* ============================================
    INTERSECTION OBSERVER HOOK
