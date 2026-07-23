@@ -1308,6 +1308,64 @@ input[type="number"] { -moz-appearance: textfield; }
   margin-right: 0.375rem;
 }
 
+/* ── Calculator Textarea ── */
+.calc-textarea-wrapper {
+  margin-top: var(--space-4);
+  position: relative;
+}
+
+.calc-textarea-label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--gray-600);
+  margin-bottom: var(--space-2);
+}
+
+.calc-textarea {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  color: var(--gray-800);
+  background: #FFFFFF;
+  resize: vertical;
+  min-height: 72px;
+  line-height: 1.6;
+  font-family: inherit;
+  transition: border-color var(--dur-normal) ease, box-shadow var(--dur-normal) ease;
+}
+
+.calc-textarea::placeholder {
+  color: var(--gray-300);
+  font-weight: 400;
+  font-size: 0.8125rem;
+}
+
+.calc-textarea:hover {
+  border-color: var(--gray-300);
+}
+
+.calc-textarea:focus {
+  outline: none;
+  border-color: var(--red-500);
+  box-shadow: 0 0 0 3px rgba(204, 0, 0, 0.06);
+}
+
+.calc-textarea-count {
+  position: absolute;
+  bottom: 0.625rem;
+  right: 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--gray-300);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ── Step Badge ── */
 .calc-step-badge {
   width: 22px;

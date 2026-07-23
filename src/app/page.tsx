@@ -855,6 +855,8 @@ function CalculatorSection() {
     "idle" | "pressing" | "rebounding"
   >("idle");
 
+  const [dailyTasks, setDailyTasks] = useState("");
+
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const showToast = useCallback((msg: string) => {
@@ -956,7 +958,7 @@ function CalculatorSection() {
   };
 
   const dynamicWhatsAppMsg = encodeURIComponent(
-    `Olá Raphael! Com uma automação eu economizaria R$ ${result?.money.toFixed(2).replace(".", ",")} por mês (R$ ${(result?.money ? result.money * 12 : 0).toFixed(2).replace(".", ",")}/ano). Gostaria de saber mais.`
+    `Olá Raphael! Com uma automação eu economizaria R$ ${result?.money.toFixed(2).replace(".", ",")} por mês (R$ ${(result?.money ? result.money * 12 : 0).toFixed(2).replace(".", ",")}/ano).${dailyTasks ? `\n\nNo meu dia a dia eu faço:\n${dailyTasks}` : ""} Gostaria de saber mais.`
   );
 
   return (
@@ -1001,6 +1003,22 @@ function CalculatorSection() {
               automatizadas. Preencha abaixo para entender quanto tempo e
               dinheiro sua empresa está perdendo sem automatização.
             </p>
+            <div className="calc-textarea-wrapper">
+              <label htmlFor="daily-tasks" className="calc-textarea-label">
+                <MessageSquare className="w-3.5 h-3.5" strokeWidth={2} />
+                Descreva o que você faz no dia a dia (opcional)
+              </label>
+              <textarea
+                id="daily-tasks"
+                className="calc-textarea"
+                rows={3}
+                placeholder="Ex: Toda manhã copio dados de planilhas para enviar por e-mail, faço relatórios manuais no Excel, cadastro clientes um por um no sistema..."
+                value={dailyTasks}
+                onChange={(e) => setDailyTasks(e.target.value)}
+                maxLength={500}
+              />
+              <span className="calc-textarea-count">{dailyTasks.length}/500</span>
+            </div>
           </div>
 
           <div>
