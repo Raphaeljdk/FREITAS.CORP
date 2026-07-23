@@ -172,3 +172,30 @@ Stage Summary:
 - Lint: clean (0 errors)
 - Dev server: compiled successfully, no runtime errors
 - Browser verified: progress bar updates correctly, fields validate, calculate works, result shows with annual projection, error messages are specific
+
+---
+Task ID: 1
+Agent: Main Agent
+Task: Fix FAQ answers not showing, improve calculator intro, and improve overall layout
+
+Work Log:
+- Read page.tsx (~1700 lines) and globals.css (~2100 lines) to understand current codebase state
+- Identified FAQ issue: `contentHeight` state with `maxHeight` JS approach was unreliable — content could measure 0px
+- Replaced FAQ accordion with CSS Grid `grid-template-rows: 0fr/1fr` approach — no JS measurement needed
+- Opened first FAQ item by default with `defaultOpen` prop
+- Added FAQ question number indicators (01-05) with colored badges
+- Updated calculator intro text to focus on daily task description
+- Replaced emoji-based intro with proper icon+heading pattern
+- Added section icon wrapper (HelpCircle) for FAQ section heading
+- Added section-icon-wrap CSS class with red background accent
+- Improved calculator textarea styling (larger min-height, max-height, box-sizing)
+- Updated FAQ answer styling with border-top separator and larger font
+- Verified all changes with Agent Browser: FAQ accordion works, calculator works, all sections render
+
+Stage Summary:
+- FAQ answers now visible and expandable with CSS Grid transition
+- First FAQ item opens by default
+- FAQ items have numbered badges (01-05) that turn red when expanded
+- Calculator intro now says "Descreva suas tarefas do dia a dia e receba uma análise personalizada"
+- Section icon added to FAQ heading for visual consistency
+- All lint checks pass, no compilation errors

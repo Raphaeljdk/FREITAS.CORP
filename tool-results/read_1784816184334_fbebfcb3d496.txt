@@ -1,0 +1,1707 @@
+     1→     1→"use client";
+     2→     2→
+     3→     3→import { useState, useEffect, useRef, useCallback } from "react";
+     4→     4→import {
+     5→     5→  Monitor,
+     6→     6→  Settings,
+     7→     7→  Zap,
+     8→     8→  Shield,
+     9→     9→  Linkedin,
+    10→    10→  Github,
+    11→    11→  Menu,
+    12→    12→  X,
+    13→    13→  CheckCircle,
+    14→    14→  MessageCircle,
+    15→    15→  Phone,
+    16→    16→  ArrowRight,
+    17→    17→  AlertCircle,
+    18→    18→  Clock,
+    19→    19→  DollarSign,
+    20→    20→  CalendarDays,
+    21→    21→  Info,
+    22→    22→  Check,
+    23→    23→  MessageSquare,
+    24→    24→  Search,
+    25→    25→  Code,
+    26→    26→  Rocket,
+    27→    27→  Mail,
+    28→    28→  ChevronDown,
+    29→    29→  Star,
+    30→    30→  Users,
+    31→    31→  Briefcase,
+    32→    32→  TrendingUp,
+    33→    33→  Globe,
+    34→    34→} from "lucide-react";
+    35→    35→
+    36→    36→/* ============================================
+    37→    37→   CONSTANTS
+    38→    38→   ============================================ */
+    39→    39→
+    40→    40→const WHATSAPP_NUMBER = "5511947374151";
+    41→    41→const WHATSAPP_DEFAULT_MSG = encodeURIComponent(
+    42→    42→  "Olá Raphael, preciso de uma solução de software"
+    43→    43→);
+    44→    44→const WHATSAPP_BASE_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=`;
+    45→    45→const LINKEDIN_URL =
+    46→    46→  "https://www.linkedin.com/in/raphael-freitas-dos-santos-a42704260/";
+    47→    47→const GITHUB_URL = "https://github.com/Raphaeljdk";
+    48→    48→
+    49→    49→const NAV_LINKS = [
+    50→    50→  { label: "Início", href: "#inicio" },
+    51→    51→  { label: "Serviços", href: "#servicos" },
+    52→    52→  { label: "Calculadora", href: "#calculadora" },
+    53→    53→  { label: "Garantia", href: "#garantia" },
+    54→    54→  { label: "Contato", href: "#contato" },
+    55→    55→];
+    56→    56→
+    57→    57→const SERVICES = [
+    58→    58→  {
+    59→    59→    icon: Monitor,
+    60→    60→    title: "Sites Web",
+    61→    61→    description:
+    62→    62→      "Criação de sites institucionais, landing pages e portais sob medida para sua empresa. Design responsivo e otimizado para conversão.",
+    63→    63→  },
+    64→    64→  {
+    65→    65→    icon: Settings,
+    66→    66→    title: "Sistemas Web",
+    67→    67→    description:
+    68→    68→      "Sistemas web automatizados para controle financeiro, estoque, agendamento online e gestão completa do seu negócio — com automação integrada.",
+    69→    69→  },
+    70→    70→  {
+    71→    71→    icon: Zap,
+    72→    72→    title: "Automações Python",
+    73→    73→    description:
+    74→    74→      "Robôs inteligentes que eliminam tarefas repetitivas, processam dados, geram relatórios e integram seus sistemas.",
+    75→    75→  },
+    76→    76→];
+    77→    77→
+    78→    78→const STEPS = [
+    79→    79→  "Você nos conta o problema",
+    80→    80→  "Analisamos e propomos a solução",
+    81→    81→  "Desenvolvemos com transparência",
+    82→    82→  "Você recebe tudo funcionando",
+    83→    83→];
+    84→    84→
+    85→    85→const STEP_ICONS = [MessageSquare, Search, Code, Rocket];
+    86→    86→
+    87→    87→const TOOLTIP_TEXTS: Record<string, string> = {
+    88→    88→  hours:
+    89→    89→    "Conte o tempo gasto com planilhas manuais, envios repetitivos de e-mails, cadastros, relatórios ou qualquer tarefa que você faz igual todos os dias. Ex: preencher 3 horas copiando dados de uma planilha para outra.",
+    90→    90→  days:
+    91→    91→    "Quantos dias por semana você repete essas mesmas tarefas manuais? Considere a frequência real — se faz segunda a sexta, marque 5.",
+    92→    92→  cost:
+    93→    93→    'Divida seu salário mensal pelas horas trabalhadas por mês para descobrir o valor da sua hora. Exemplo: R$ 5.000 ÷ 176h = R$ 28,40/h. Ou use o valor que você cobra por hora de serviço.',
+    94→    94→};
+    95→    95→
+    96→    96→const FIELD_HELPERS: Record<string, string> = {
+    97→    97→  hours: "Tempo gasto com tarefas repetitivas e manuais que poderiam ser automatizadas",
+    98→    98→  days: "Quantos dias por semana essas tarefas são realizadas",
+    99→    99→  cost: "Valor da sua hora de trabalho (salário mensal ÷ horas/mês)",
+   100→   100→};
+   101→   101→
+   102→   102→const STEP_LABELS = [
+   103→   103→  { num: 1, title: "Tempo diário", short: "Horas" },
+   104→   104→  { num: 2, title: "Frequência", short: "Dias" },
+   105→   105→  { num: 3, title: "Custo/hora", short: "R$" },
+   106→   106→];
+   107→   107→
+   108→   108→const STATS = [
+   109→   109→  { icon: Briefcase, value: 8, suffix: "+", label: "Projetos Desenvolvidos" },
+   110→   110→  { icon: Star, value: 100, suffix: "%", label: "Comprometimento" },
+   111→   111→  { icon: TrendingUp, value: 3, suffix: "+", label: "Anos de Experiência" },
+   112→   112→  { icon: Globe, value: 24, suffix: "/7", label: "Disponibilidade" },
+   113→   113→];
+   114→   114→
+   115→   115→const TECH_STACK = [
+   116→   116→  { name: "Python", color: "#3776AB" },
+   117→   117→  { name: "React", color: "#61DAFB" },
+   118→   118→  { name: "Next.js", color: "#000000" },
+   119→   119→  { name: "TypeScript", color: "#3178C6" },
+   120→   120→  { name: "PostgreSQL", color: "#4169E1" },
+   121→   121→  { name: "Tailwind", color: "#06B6D4" },
+   122→   122→];
+   123→   123→
+   124→   124→const FAQ_ITEMS = [
+   125→   125→  {
+   126→   126→    q: "Quanto tempo leva para desenvolver um projeto?",
+   127→   127→    a: "Depende da complexidade. Um site institucional leva de 7 a 15 dias úteis. Sistemas web automatizados de 3 a 8 semanas. Na primeira conversa, definimos um cronograma claro com entregas parciais.",
+   128→   128→  },
+   129→   129→  {
+   130→   130→    q: "Vocês oferecem suporte após a entrega?",
+   131→   131→    a: "Sim. Todos os projetos incluem 30 dias de suporte gratuito. Após esse período, oferecemos planos de manutenção mensal para garantir que tudo continue funcionando perfeitamente.",
+   132→   132→  },
+   133→   133→  {
+   134→   134→    q: "Quanto custa um projeto?",
+   135→   135→    a: "Cada projeto é orçado de forma personalizada. O valor depende do escopo, funcionalidades e tempo de desenvolvimento. Solicite um orçamento gratuito pelo WhatsApp — sem compromisso.",
+   136→   136→  },
+   137→   137→  {
+   138→   138→    q: "Preciso ter conhecimento técnico?",
+   139→   139→    a: "Não. Nós cuidamos de toda a parte técnica. Você só precisa nos contar o que precisa, e nós entregamos a solução pronta para usar, com treinamento incluso.",
+   140→   140→  },
+   141→   141→  {
+   142→   142→    q: "Vocês trabalham com quais tecnologias?",
+   143→   143→    a: "Trabalhamos com Python, React, Next.js, TypeScript, PostgreSQL, Tailwind CSS e outras tecnologias modernas. Escolhemos a melhor stack para cada projeto.",
+   144→   144→  },
+   145→   145→];
+   146→   146→
+   147→   147→const PHONE_DISPLAY = "(11) 94737-4151";
+   148→   148→const EMAIL_DISPLAY = "raphaelfreitasdossantos651@gmail.com";
+   149→   149→
+   150→   150→/* ============================================
+   151→   151→   INTERSECTION OBSERVER HOOK
+   152→   152→   Enhanced with circle-reveal observer
+   153→   153→   ============================================ */
+   154→   154→
+   155→   155→function useSectionReveal() {
+   156→   156→  const ref = useRef<HTMLDivElement>(null);
+   157→   157→
+   158→   158→  useEffect(() => {
+   159→   159→    const el = ref.current;
+   160→   160→    if (!el) return;
+   161→   161→
+   162→   162→    const sectionObserver = new IntersectionObserver(
+   163→   163→      (entries) => {
+   164→   164→        entries.forEach((entry) => {
+   165→   165→          if (entry.isIntersecting) {
+   166→   166→            entry.target.classList.add("section-visible");
+   167→   167→            sectionObserver.unobserve(entry.target);
+   168→   168→          }
+   169→   169→        });
+   170→   170→      },
+   171→   171→      { threshold: 0.06, rootMargin: "0px 0px -30px 0px" }
+   172→   172→    );
+   173→   173→
+   174→   174→    el.querySelectorAll(".reveal-section").forEach((s) =>
+   175→   175→      sectionObserver.observe(s)
+   176→   176→    );
+   177→   177→
+   178→   178→    const circleObserver = new IntersectionObserver(
+   179→   179→      (entries) => {
+   180→   180→        entries.forEach((entry) => {
+   181→   181→          if (entry.isIntersecting) {
+   182→   182→            entry.target.classList.add("circle-visible");
+   183→   183→            circleObserver.unobserve(entry.target);
+   184→   184→          }
+   185→   185→        });
+   186→   186→      },
+   187→   187→      { threshold: 0.3 }
+   188→   188→    );
+   189→   189→
+   190→   190→    el.querySelectorAll(".reveal-circle").forEach((s) =>
+   191→   191→      circleObserver.observe(s)
+   192→   192→    );
+   193→   193→
+   194→   194→    return () => {
+   195→   195→      sectionObserver.disconnect();
+   196→   196→      circleObserver.disconnect();
+   197→   197→    };
+   198→   198→  }, []);
+   199→   199→
+   200→   200→  return ref;
+   201→   201→}
+   202→   202→
+   203→   203→/* ============================================
+   204→   204→   RIPPLE EFFECT
+   205→   205→   ============================================ */
+   206→   206→
+   207→   207→function createRipple(e: React.MouseEvent<HTMLElement>) {
+   208→   208→  const btn = e.currentTarget;
+   209→   209→  const rect = btn.getBoundingClientRect();
+   210→   210→  const size = Math.max(rect.width, rect.height) * 2;
+   211→   211→  const x = e.clientX - rect.left - size / 2;
+   212→   212→  const y = e.clientY - rect.top - size / 2;
+   213→   213→
+   214→   214→  const ripple = document.createElement("span");
+   215→   215→  ripple.className = "btn-ripple";
+   216→   216→  ripple.style.width = ripple.style.height = `${size}px`;
+   217→   217→  ripple.style.left = `${x}px`;
+   218→   218→  ripple.style.top = `${y}px`;
+   219→   219→
+   220→   220→  btn.appendChild(ripple);
+   221→   221→  ripple.addEventListener("animationend", () => ripple.remove());
+   222→   222→}
+   223→   223→
+   224→   224→/* ============================================
+   225→   225→   3D CARD TILT (mouse move)
+   226→   226→   Elastic return via CSS transition.
+   227→   227→   ============================================ */
+   228→   228→
+   229→   229→function useCardTilt() {
+   230→   230→  const handleMouseMove = useCallback(
+   231→   231→    (e: React.MouseEvent<HTMLDivElement>) => {
+   232→   232→      const card = e.currentTarget;
+   233→   233→      const rect = card.getBoundingClientRect();
+   234→   234→      const x = e.clientX - rect.left;
+   235→   235→      const y = e.clientY - rect.top;
+   236→   236→      const centerX = rect.width / 2;
+   237→   237→      const centerY = rect.height / 2;
+   238→   238→
+   239→   239→      const rotateX = ((y - centerY) / centerY) * -4;
+   240→   240→      const rotateY = ((x - centerX) / centerX) * 4;
+   241→   241→
+   242→   242→      card.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-6px)`;
+   243→   243→    },
+   244→   244→    []
+   245→   245→  );
+   246→   246→
+   247→   247→  const handleMouseLeave = useCallback(
+   248→   248→    (e: React.MouseEvent<HTMLDivElement>) => {
+   249→   249→      e.currentTarget.style.transform = "";
+   250→   250→    },
+   251→   251→    []
+   252→   252→  );
+   253→   253→
+   254→   254→  return { handleMouseMove, handleMouseLeave };
+   255→   255→}
+   256→   256→
+   257→   257→/* ============================================
+   258→   258→   ANIMATED COUNTER HOOK
+   259→   259→   ============================================ */
+   260→   260→
+   261→   261→function useCountUp(target: number, duration = 1500) {
+   262→   262→  const [count, setCount] = useState(0);
+   263→   263→  const ref = useRef<HTMLDivElement>(null);
+   264→   264→  const hasAnimated = useRef(false);
+   265→   265→
+   266→   266→  useEffect(() => {
+   267→   267→    const el = ref.current;
+   268→   268→    if (!el) return;
+   269→   269→    const observer = new IntersectionObserver(
+   270→   270→      ([entry]) => {
+   271→   271→        if (entry.isIntersecting && !hasAnimated.current) {
+   272→   272→          hasAnimated.current = true;
+   273→   273→          const start = performance.now();
+   274→   274→          const step = (now: number) => {
+   275→   275→            const elapsed = now - start;
+   276→   276→            const progress = Math.min(elapsed / duration, 1);
+   277→   277→            const eased = 1 - Math.pow(1 - progress, 3);
+   278→   278→            setCount(Math.round(eased * target));
+   279→   279→            if (progress < 1) requestAnimationFrame(step);
+   280→   280→          };
+   281→   281→          requestAnimationFrame(step);
+   282→   282→        }
+   283→   283→      },
+   284→   284→      { threshold: 0.3 }
+   285→   285→    );
+   286→   286→    observer.observe(el);
+   287→   287→    return () => observer.disconnect();
+   288→   288→  }, [target, duration]);
+   289→   289→
+   290→   290→  return { count, ref };
+   291→   291→}
+   292→   292→
+   293→   293→/* ============================================
+   294→   294→   PAGE SCROLL PROGRESS
+   295→   295→   ============================================ */
+   296→   296→
+   297→   297→function PageProgress() {
+   298→   298→  const [progress, setProgress] = useState(0);
+   299→   299→
+   300→   300→  useEffect(() => {
+   301→   301→    let ticking = false;
+   302→   302→    const update = () => {
+   303→   303→      const scrollTop = window.scrollY;
+   304→   304→      const docHeight =
+   305→   305→        document.documentElement.scrollHeight - window.innerHeight;
+   306→   306→      setProgress(docHeight > 0 ? (scrollTop / docHeight) * 100 : 0);
+   307→   307→      ticking = false;
+   308→   308→    };
+   309→   309→
+   310→   310→    const onScroll = () => {
+   311→   311→      if (!ticking) {
+   312→   312→        requestAnimationFrame(update);
+   313→   313→        ticking = true;
+   314→   314→      }
+   315→   315→    };
+   316→   316→
+   317→   317→    window.addEventListener("scroll", onScroll, { passive: true });
+   318→   318→    update();
+   319→   319→    return () => window.removeEventListener("scroll", onScroll);
+   320→   320→  }, []);
+   321→   321→
+   322→   322→  return (
+   323→   323→    <div
+   324→   324→      className="page-progress"
+   325→   325→      style={{ width: `${Math.min(progress, 100)}%` }}
+   326→   326→      aria-hidden="true"
+   327→   327→    />
+   328→   328→  );
+   329→   329→}
+   330→   330→
+   331→   331→/* ============================================
+   332→   332→   PARALLAX DECORATIVE ELEMENTS
+   333→   333→   ============================================ */
+   334→   334→
+   335→   335→function ParallaxElements() {
+   336→   336→  useEffect(() => {
+   337→   337→    const els = document.querySelectorAll(".parallax-element");
+   338→   338→    let ticking = false;
+   339→   339→
+   340→   340→    const onScroll = () => {
+   341→   341→      if (!ticking) {
+   342→   342→        requestAnimationFrame(() => {
+   343→   343→          const scrollY = window.scrollY;
+   344→   344→          els.forEach((el) => {
+   345→   345→            const speed = parseFloat(
+   346→   346→              (el as HTMLElement).dataset.speed || "0.1"
+   347→   347→            );
+   348→   348→            (el as HTMLElement).style.transform = `translateY(${scrollY * speed}px)`;
+   349→   349→          });
+   350→   350→          ticking = false;
+   351→   351→        });
+   352→   352→        ticking = true;
+   353→   353→      }
+   354→   354→    };
+   355→   355→
+   356→   356→    window.addEventListener("scroll", onScroll, { passive: true });
+   357→   357→    return () => window.removeEventListener("scroll", onScroll);
+   358→   358→  }, []);
+   359→   359→
+   360→   360→  return null;
+   361→   361→}
+   362→   362→
+   363→   363→/* ============================================
+   364→   364→   HEADER (debounced scroll)
+   365→   365→   ============================================ */
+   366→   366→
+   367→   367→function Header() {
+   368→   368→  const [scrolled, setScrolled] = useState(false);
+   369→   369→  const [mobileOpen, setMobileOpen] = useState(false);
+   370→   370→  const [activeSection, setActiveSection] = useState("inicio");
+   371→   371→
+   372→   372→  useEffect(() => {
+   373→   373→    let ticking = false;
+   374→   374→    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+   375→   375→
+   376→   376→    const handleScroll = () => {
+   377→   377→      if (debounceTimer) clearTimeout(debounceTimer);
+   378→   378→      debounceTimer = setTimeout(() => {
+   379→   379→        if (!ticking) {
+   380→   380→          requestAnimationFrame(() => {
+   381→   381→            setScrolled(window.scrollY > 50);
+   382→   382→            const ids = NAV_LINKS.map((l) => l.href.replace("#", ""));
+   383→   383→            for (let i = ids.length - 1; i >= 0; i--) {
+   384→   384→              const el = document.getElementById(ids[i]);
+   385→   385→              if (el && el.getBoundingClientRect().top <= 120) {
+   386→   386→                setActiveSection(ids[i]);
+   387→   387→                break;
+   388→   388→              }
+   389→   389→            }
+   390→   390→            ticking = false;
+   391→   391→          });
+   392→   392→          ticking = true;
+   393→   393→        }
+   394→   394→      }, 10);
+   395→   395→    };
+   396→   396→
+   397→   397→    window.addEventListener("scroll", handleScroll, { passive: true });
+   398→   398→    return () => {
+   399→   399→      window.removeEventListener("scroll", handleScroll);
+   400→   400→      if (debounceTimer) clearTimeout(debounceTimer);
+   401→   401→    };
+   402→   402→  }, []);
+   403→   403→
+   404→   404→  useEffect(() => {
+   405→   405→    document.body.style.overflow = mobileOpen ? "hidden" : "";
+   406→   406→    return () => {
+   407→   407→      document.body.style.overflow = "";
+   408→   408→    };
+   409→   409→  }, [mobileOpen]);
+   410→   410→
+   411→   411→  const scrollTo = useCallback((href: string) => {
+   412→   412→    setMobileOpen(false);
+   413→   413→    const el = document.getElementById(href.replace("#", ""));
+   414→   414→    if (el) el.scrollIntoView({ behavior: "smooth" });
+   415→   415→  }, []);
+   416→   416→
+   417→   417→  return (
+   418→   418→    <>
+   419→   419→      <header
+   420→   420→        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+   421→   421→          scrolled ? "header-glass" : "bg-[#080808]"
+   422→   422→        }`}
+   423→   423→      >
+   424→   424→        <div className="mx-auto max-w-7xl flex items-center justify-between px-6 lg:px-8 h-16">
+   425→   425→          <a
+   426→   426→            href="#inicio"
+   427→   427→            onClick={(e) => {
+   428→   428→              e.preventDefault();
+   429→   429→              scrollTo("#inicio");
+   430→   430→            }}
+   431→   431→            className="text-fc-white text-xl font-bold tracking-tight relative z-10"
+   432→   432→          >
+   433→   433→            Freitas<span className="text-fc-red">.corp</span>
+   434→   434→          </a>
+   435→   435→
+   436→   436→          <nav className="hidden md:flex items-center gap-8">
+   437→   437→            {NAV_LINKS.map((link) => {
+   438→   438→              const isActive =
+   439→   439→                activeSection === link.href.replace("#", "");
+   440→   440→              return (
+   441→   441→                <a
+   442→   442→                  key={link.href}
+   443→   443→                  href={link.href}
+   444→   444→                  onClick={(e) => {
+   445→   445→                    e.preventDefault();
+   446→   446→                    scrollTo(link.href);
+   447→   447→                  }}
+   448→   448→                  className={`nav-link-desktop ${isActive ? "is-active" : ""}`}
+   449→   449→                >
+   450→   450→                  {link.label}
+   451→   451→                </a>
+   452→   452→              );
+   453→   453→            })}
+   454→   454→          </nav>
+   455→   455→
+   456→   456→          <button
+   457→   457→            className="md:hidden text-fc-white p-2 -mr-2 relative z-10 hover:text-fc-red transition-colors duration-200"
+   458→   458→            onClick={() => setMobileOpen(true)}
+   459→   459→            aria-label="Abrir menu"
+   460→   460→          >
+   461→   461→            <Menu className="w-6 h-6" strokeWidth={1.5} />
+   462→   462→          </button>
+   463→   463→        </div>
+   464→   464→      </header>
+   465→   465→
+   466→   466→      <div
+   467→   467→        className="mobile-overlay"
+   468→   468→        data-open={mobileOpen ? "true" : "false"}
+   469→   469→      >
+   470→   470→        <button
+   471→   471→          className="absolute top-4 right-6 text-fc-white/50 hover:text-fc-white p-2 transition-colors duration-200"
+   472→   472→          onClick={() => setMobileOpen(false)}
+   473→   473→          aria-label="Fechar menu"
+   474→   474→        >
+   475→   475→          <X className="w-7 h-7" strokeWidth={1.5} />
+   476→   476→        </button>
+   477→   477→        <nav className="flex flex-col items-center gap-7">
+   478→   478→          {NAV_LINKS.map((link) => {
+   479→   479→            const isActive =
+   480→   480→              activeSection === link.href.replace("#", "");
+   481→   481→            return (
+   482→   482→              <a
+   483→   483→                key={link.href}
+   484→   484→                href={link.href}
+   485→   485→                onClick={(e) => {
+   486→   486→                  e.preventDefault();
+   487→   487→                  scrollTo(link.href);
+   488→   488→                }}
+   489→   489→                className={`nav-link-mobile ${isActive ? "is-active" : ""}`}
+   490→   490→              >
+   491→   491→                {link.label}
+   492→   492→              </a>
+   493→   493→            );
+   494→   494→          })}
+   495→   495→        </nav>
+   496→   496→      </div>
+   497→   497→    </>
+   498→   498→  );
+   499→   499→}
+   500→   500→
+   501→   501→/* ============================================
+   502→   502→   HERO SECTION
+   503→   503→   Particles, cursor glow, parallax elements,
+   504→   504→   gradient text.
+   505→   505→   ============================================ */
+   506→   506→
+   507→   507→function HeroSection() {
+   508→   508→  const heroRef = useRef<HTMLElement>(null);
+   509→   509→  const glowRef = useRef<HTMLDivElement>(null);
+   510→   510→
+   511→   511→  useEffect(() => {
+   512→   512→    const hero = heroRef.current;
+   513→   513→    const glow = glowRef.current;
+   514→   514→    if (!hero || !glow) return;
+   515→   515→
+   516→   516→    const handleMove = (e: MouseEvent) => {
+   517→   517→      const rect = hero.getBoundingClientRect();
+   518→   518→      glow.style.left = `${e.clientX - rect.left - 150}px`;
+   519→   519→      glow.style.top = `${e.clientY - rect.top - 150}px`;
+   520→   520→    };
+   521→   521→
+   522→   522→    hero.addEventListener("mousemove", handleMove);
+   523→   523→    return () => hero.removeEventListener("mousemove", handleMove);
+   524→   524→  }, []);
+   525→   525→
+   526→   526→  const scrollTo = useCallback((href: string) => {
+   527→   527→    const el = document.getElementById(href.replace("#", ""));
+   528→   528→    if (el) el.scrollIntoView({ behavior: "smooth" });
+   529→   529→  }, []);
+   530→   530→
+   531→   531→  return (
+   532→   532→    <section ref={heroRef} id="inicio" className="hero-section">
+   533→   533→      {/* Particle system */}
+   534→   534→      <div className="hero-particles" aria-hidden="true">
+   535→   535→        {Array.from({ length: 12 }).map((_, i) => (
+   536→   536→          <div
+   537→   537→            key={i}
+   538→   538→            className="hero-particle"
+   539→   539→            style={{
+   540→   540→              width: `${200 + (i % 5) * 100}px`,
+   541→   541→              height: `${200 + (i % 5) * 100}px`,
+   542→   542→              top: `${10 + (i * 7) % 60}%`,
+   543→   543→              left: `${5 + (i * 13) % 80}%`,
+   544→   544→              opacity: `${0.05 + (i % 3) * 0.05}`,
+   545→   545→            }}
+   546→   546→          />
+   547→   547→        ))}
+   548→   548→      </div>
+   549→   549→
+   550→   550→      {/* Cursor glow */}
+   551→   551→      <div ref={glowRef} className="hero-cursor-glow" aria-hidden="true" />
+   552→   552→
+   553→   553→      {/* Parallax decorative elements */}
+   554→   554→      <div
+   555→   555→        className="parallax-element"
+   556→   556→        data-speed="0.03"
+   557→   557→        style={{
+   558→   558→          position: "absolute",
+   559→   559→          top: "20%",
+   560→   560→          left: "10%",
+   561→   561→          width: "6px",
+   562→   562→          height: "6px",
+   563→   563→          borderRadius: "50%",
+   564→   564→          background: "rgba(255,255,255,0.08)",
+   565→   565→        }}
+   566→   566→        aria-hidden="true"
+   567→   567→      />
+   568→   568→      <div
+   569→   569→        className="parallax-element"
+   570→   570→        data-speed="-0.05"
+   571→   571→        style={{
+   572→   572→          position: "absolute",
+   573→   573→          top: "60%",
+   574→   574→          right: "15%",
+   575→   575→          width: "40px",
+   576→   576→          height: "1px",
+   577→   577→          background: "rgba(255,255,255,0.06)",
+   578→   578→          transform: "rotate(45deg)",
+   579→   579→        }}
+   580→   580→        aria-hidden="true"
+   581→   581→      />
+   582→   582→      <div
+   583→   583→        className="parallax-element"
+   584→   584→        data-speed="0.04"
+   585→   585→        style={{
+   586→   586→          position: "absolute",
+   587→   587→          top: "75%",
+   588→   588→          left: "25%",
+   589→   589→          width: "1px",
+   590→   590→          height: "30px",
+   591→   591→          background: "rgba(255,255,255,0.05)",
+   592→   592→        }}
+   593→   593→        aria-hidden="true"
+   594→   594→      />
+   595→   595→      <div
+   596→   596→        className="parallax-element"
+   597→   597→        data-speed="-0.03"
+   598→   598→        style={{
+   599→   599→          position: "absolute",
+   600→   600→          top: "30%",
+   601→   601→          right: "30%",
+   602→   602→          width: "8px",
+   603→   603→          height: "8px",
+   604→   604→          borderRadius: "50%",
+   605→   605→          border: "1px solid rgba(255,255,255,0.06)",
+   606→   606→        }}
+   607→   607→        aria-hidden="true"
+   608→   608→      />
+   609→   609→
+   610→   610→      <div className="relative z-10 max-w-3xl">
+   611→   611→        <div
+   612→   612→          className="hero-chip mb-8 animate-fade-in"
+   613→   613→          style={{ animationDelay: "0.15s" }}
+   614→   614→        >
+   615→   615→          <span className="chip-dot" />
+   616→   616→          <span className="text-fc-gray-light text-sm font-medium">
+   617→   617→            Software sob medida para seu negócio
+   618→   618→          </span>
+   619→   619→        </div>
+   620→   620→
+   621→   621→        <h1
+   622→   622→          className="text-4xl sm:text-5xl md:text-[3.5rem] lg:text-6xl font-bold text-fc-white leading-[1.06] tracking-[-0.04em] mb-6 animate-reveal-up"
+   623→   623→          style={{ animationDelay: "0.25s" }}
+   624→   624→        >
+   625→   625→          <span className="gradient-text-hero">
+   626→   626→            Transformamos Problemas em
+   627→   627→          </span>{" "}
+   628→   628→          <span className="hero-accent text-fc-red">
+   629→   629→            Soluções Inteligentes
+   630→   630→          </span>
+   631→   631→        </h1>
+   632→   632→
+   633→   633→        <p
+   634→   634→          className="text-lg sm:text-xl text-fc-gray-text mb-10 max-w-2xl mx-auto leading-relaxed animate-fade-in"
+   635→   635→          style={{ animationDelay: "0.55s" }}
+   636→   636→        >
+   637→   637→          Sites, sistemas web automatizados e automações em Python para pequenas e micro
+   638→   638→          empresas que querem crescer com tecnologia.
+   639→   639→        </p>
+   640→   640→
+   641→   641→        <div
+   642→   642→          className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in"
+   643→   643→          style={{ animationDelay: "0.75s" }}
+   644→   644→        >
+   645→   645→          <a
+   646→   646→            href={`${WHATSAPP_BASE_URL}${WHATSAPP_DEFAULT_MSG}`}
+   647→   647→            target="_blank"
+   648→   648→            rel="noopener noreferrer"
+   649→   649→            className="btn btn-primary"
+   650→   650→            onClick={
+   651→   651→              createRipple as unknown as React.MouseEventHandler<HTMLAnchorElement>
+   652→   652→            }
+   653→   653→          >
+   654→   654→            <Phone className="w-5 h-5" strokeWidth={2} />
+   655→   655→            Falar com Especialista
+   656→   656→            <ArrowRight className="w-4 h-4 opacity-50" />
+   657→   657→          </a>
+   658→   658→          <button
+   659→   659→            onClick={(e) => {
+   660→   660→              createRipple(e as unknown as React.MouseEvent<HTMLElement>);
+   661→   661→              scrollTo("#servicos");
+   662→   662→            }}
+   663→   663→            className="btn btn-outline"
+   664→   664→          >
+   665→   665→            Ver Soluções
+   666→   666→          </button>
+   667→   667→        </div>
+   668→   668→      </div>
+   669→   669→    </section>
+   670→   670→  );
+   671→   671→}
+   672→   672→
+   673→   673→/* ============================================
+   674→   674→   TRUST BAR — Stats + Tech Stack
+   675→   675→   ============================================ */
+   676→   676→
+   677→   677→function StatCard({ stat, index }: { stat: (typeof STATS)[0]; index: number }) {
+   678→   678→  const { count, ref } = useCountUp(stat.value, 1500 + index * 200);
+   679→   679→  const Icon = stat.icon;
+   680→   680→  return (
+   681→   681→    <div
+   682→   682→      className="reveal-section stat-card"
+   683→   683→      style={{ "--reveal-delay": `${index * 100}ms` } as React.CSSProperties}
+   684→   684→      ref={ref}
+   685→   685→    >
+   686→   686→      <div className="stat-icon-ring">
+   687→   687→        <Icon className="w-5 h-5 text-fc-red" strokeWidth={1.5} />
+   688→   688→      </div>
+   689→   689→      <p className="stat-value">
+   690→   690→        {count}
+   691→   691→        <span className="stat-suffix">{stat.suffix}</span>
+   692→   692→      </p>
+   693→   693→      <p className="stat-label">{stat.label}</p>
+   694→   694→    </div>
+   695→   695→  );
+   696→   696→}
+   697→   697→
+   698→   698→function TrustBarSection() {
+   699→   699→  return (
+   700→   700→    <section className="py-16 px-6 bg-fc-white border-b border-gray-100/80">
+   701→   701→      <div className="max-w-6xl mx-auto">
+   702→   702→        {/* Stats */}
+   703→   703→        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mb-12">
+   704→   704→          {STATS.map((stat, idx) => (
+   705→   705→            <StatCard key={stat.label} stat={stat} index={idx} />
+   706→   706→          ))}
+   707→   707→        </div>
+   708→   708→        {/* Tech stack */}
+   709→   709→        <div className="reveal-section text-center">
+   710→   710→          <p className="trust-label mb-4">Tecnologias que utilizamos</p>
+   711→   711→          <div className="flex flex-wrap items-center justify-center gap-3">
+   712→   712→            {TECH_STACK.map((tech) => (
+   713→   713→              <span
+   714→   714→                key={tech.name}
+   715→   715→                className="tech-badge"
+   716→   716→              >
+   717→   717→                <span
+   718→   718→                  className="tech-dot"
+   719→   719→                  style={{ background: tech.color }}
+   720→   720→                />
+   721→   721→                {tech.name}
+   722→   722→              </span>
+   723→   723→            ))}
+   724→   724→          </div>
+   725→   725→        </div>
+   726→   726→      </div>
+   727→   727→    </section>
+   728→   728→  );
+   729→   729→}
+   730→   730→
+   731→   731→/* ============================================
+   732→   732→   SERVICES SECTION
+   733→   733→   ============================================ */
+   734→   734→
+   735→   735→function ServiceCard({
+   736→   736→  service,
+   737→   737→  index,
+   738→   738→}: {
+   739→   739→  service: (typeof SERVICES)[0];
+   740→   740→  index: number;
+   741→   741→}) {
+   742→   742→  const { handleMouseMove, handleMouseLeave } = useCardTilt();
+   743→   743→
+   744→   744→  return (
+   745→   745→    <div
+   746→   746→      className="reveal-section service-card group"
+   747→   747→      style={{ "--reveal-delay": `${index * 140}ms` } as React.CSSProperties}
+   748→   748→      onMouseMove={handleMouseMove}
+   749→   749→      onMouseLeave={handleMouseLeave}
+   750→   750→    >
+   751→   751→      {/* Diagonal shimmer layer */}
+   752→   752→      <div className="card-shimmer diagonal-shimmer" />
+   753→   753→      <service.icon
+   754→   754→        className="card-icon w-12 h-12 text-fc-red mb-6 relative z-10"
+   755→   755→        strokeWidth={1.5}
+   756→   756→      />
+   757→   757→      <h3 className="text-xl font-bold text-fc-black mb-4 tracking-[-0.02em] relative z-10">
+   758→   758→        {service.title}
+   759→   759→      </h3>
+   760→   760→      <p className="text-fc-gray-text leading-relaxed text-[0.9375rem] relative z-10">
+   761→   761→        {service.description}
+   762→   762→      </p>
+   763→   763→    </div>
+   764→   764→  );
+   765→   765→}
+   766→   766→
+   767→   767→function ServicesSection() {
+   768→   768→  return (
+   769→   769→    <section id="servicos" className="py-[var(--section-py)] px-6 bg-fc-white">
+   770→   770→      <div className="max-w-6xl mx-auto">
+   771→   771→        <div className="reveal-section text-center mb-16">
+   772→   772→          <h2 className="section-heading">
+   773→   773→            O Que Podemos Fazer Pelo Seu Negócio
+   774→   774→          </h2>
+   775→   775→          <div className="section-accent-line" />
+   776→   776→        </div>
+   777→   777→        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 stagger">
+   778→   778→          {SERVICES.map((service, idx) => (
+   779→   779→            <ServiceCard key={idx} service={service} index={idx} />
+   780→   780→          ))}
+   781→   781→        </div>
+   782→   782→      </div>
+   783→   783→    </section>
+   784→   784→  );
+   785→   785→}
+   786→   786→
+   787→   787→/* ============================================
+   788→   788→   COUNT-UP ANIMATION
+   789→   789→   ============================================ */
+   790→   790→
+   791→   791→function CountUp({
+   792→   792→  value,
+   793→   793→  suffix = "",
+   794→   794→  prefix = "",
+   795→   795→  decimals = 1,
+   796→   796→}: {
+   797→   797→  value: string;
+   798→   798→  suffix?: string;
+   799→   799→  prefix?: string;
+   800→   800→  decimals?: number;
+   801→   801→}) {
+   802→   802→  const [display, setDisplay] = useState(value);
+   803→   803→  const prevValue = useRef(value);
+   804→   804→
+   805→   805→  useEffect(() => {
+   806→   806→    const start = parseFloat(prevValue.current.replace(",", ".")) || 0;
+   807→   807→    const end = parseFloat(value.replace(",", ".")) || 0;
+   808→   808→    const duration = 600;
+   809→   809→    const startTime = performance.now();
+   810→   810→
+   811→   811→    const animate = (currentTime: number) => {
+   812→   812→      const elapsed = currentTime - startTime;
+   813→   813→      const progress = Math.min(elapsed / duration, 1);
+   814→   814→      const eased = 1 - Math.pow(1 - progress, 3);
+   815→   815→      const current = start + (end - start) * eased;
+   816→   816→      setDisplay(current.toFixed(decimals).replace(".", ","));
+   817→   817→      if (progress < 1) requestAnimationFrame(animate);
+   818→   818→    };
+   819→   819→
+   820→   820→    requestAnimationFrame(animate);
+   821→   821→    prevValue.current = value;
+   822→   822→  }, [value, decimals]);
+   823→   823→
+   824→   824→  return (
+   825→   825→    <span className="count-up-value">
+   826→   826→      {prefix}{display}{suffix}
+   827→   827→    </span>
+   828→   828→  );
+   829→   829→}
+   830→   830→
+   831→   831→/* ============================================
+   832→   832→   CALCULATOR SECTION
+   833→   833→   Enhanced: currency mask, tooltips, validation
+   834→   834→   success states, skeleton loading, count-up,
+   835→   835→   tactile button, negative prevention, micro-toast,
+   836→   836→   accessibility.
+   837→   837→   ============================================ */
+   838→   838→
+   839→   839→function CalculatorSection() {
+   840→   840→  const [hoursPerDay, setHoursPerDay] = useState("");
+   841→   841→  const [daysPerWeek, setDaysPerWeek] = useState("");
+   842→   842→  const [costDisplay, setCostDisplay] = useState("");
+   843→   843→  const [costRaw, setCostRaw] = useState<number>(0);
+   844→   844→  const [result, setResult] = useState<{
+   845→   845→    hours: number;
+   846→   846→    money: number;
+   847→   847→  } | null>(null);
+   848→   848→  const [error, setError] = useState(false);
+   849→   849→  const [errorFields, setErrorFields] = useState<string[]>([]);
+   850→   850→  const [hasInteracted, setHasInteracted] = useState(false);
+   851→   851→  const [showSkeleton, setShowSkeleton] = useState(false);
+   852→   852→  const [tooltipVisible, setTooltipVisible] = useState<string | null>(null);
+   853→   853→  const [toastMessage, setToastMessage] = useState("");
+   854→   854→  const [btnState, setBtnState] = useState<
+   855→   855→    "idle" | "pressing" | "rebounding"
+   856→   856→  >("idle");
+   857→   857→
+   858→   858→  const [dailyTasks, setDailyTasks] = useState("");
+   859→   859→
+   860→   860→  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+   861→   861→
+   862→   862→  const showToast = useCallback((msg: string) => {
+   863→   863→    setToastMessage(msg);
+   864→   864→    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+   865→   865→    toastTimerRef.current = setTimeout(() => setToastMessage(""), 2500);
+   866→   866→  }, []);
+   867→   867→
+   868→   868→  useEffect(() => {
+   869→   869→    return () => {
+   870→   870→      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+   871→   871→    };
+   872→   872→  }, []);
+   873→   873→
+   874→   874→  const showTooltip = useCallback((id: string) => setTooltipVisible(id), []);
+   875→   875→  const hideTooltip = useCallback(() => setTooltipVisible(null), []);
+   876→   876→  const toggleTooltip = useCallback((id: string) => {
+   877→   877→    setTooltipVisible((prev) => (prev === id ? null : id));
+   878→   878→  }, []);
+   879→   879→
+   880→   880→  const formatBRL = (cents: number): string => {
+   881→   881→    return `R$ ${(cents / 100).toFixed(2).replace(".", ",")}`;
+   882→   882→  };
+   883→   883→
+   884→   884→  const parseBRL = (formatted: string): number => {
+   885→   885→    return parseInt(formatted.replace(/[^\d]/g, "")) || 0;
+   886→   886→  };
+   887→   887→
+   888→   888→  const isFieldValid = (value: string): boolean => {
+   889→   889→    const num = parseFloat(value);
+   890→   890→    return !isNaN(num) && num > 0;
+   891→   891→  };
+   892→   892→
+   893→   893→  const sanitizeValue = (
+   894→   894→    value: string,
+   895→   895→    setter: (v: string) => void,
+   896→   896→    fieldName: string
+   897→   897→  ): boolean => {
+   898→   898→    const num = parseFloat(value);
+   899→   899→    if (num < 0) {
+   900→   900→      setter("0");
+   901→   901→      showToast(`Valor de ${fieldName} ajustado automaticamente para zero`);
+   902→   902→      return true;
+   903→   903→    }
+   904→   904→    return false;
+   905→   905→  };
+   906→   906→
+   907→   907→  const clearError = useCallback(() => {
+   908→   908→    if (error) setError(false);
+   909→   909→  }, [error]);
+   910→   910→
+   911→   911→  /* Progress: how many fields are filled */
+   912→   912→  const filledCount = [
+   913→   913→    isFieldValid(hoursPerDay),
+   914→   914→    isFieldValid(daysPerWeek),
+   915→   915→    costRaw > 0,
+   916→   916→  ].filter(Boolean).length;
+   917→   917→
+   918→   918→  const calculate = useCallback(() => {
+   919→   919→    const h = parseFloat(hoursPerDay);
+   920→   920→    const d = parseFloat(daysPerWeek);
+   921→   921→    const c = costRaw;
+   922→   922→
+   923→   923→    setHasInteracted(true);
+   924→   924→
+   925→   925→    const missing: string[] = [];
+   926→   926→    if (!h || h <= 0) missing.push("horas por dia");
+   927→   927→    if (!d || d <= 0) missing.push("dias por semana");
+   928→   928→    if (!c || c <= 0) missing.push("custo por hora");
+   929→   929→
+   930→   930→    if (missing.length > 0) {
+   931→   931→      setError(true);
+   932→   932→      setErrorFields(missing);
+   933→   933→      setResult(null);
+   934→   934→      return;
+   935→   935→    }
+   936→   936→
+   937→   937→    setError(false);
+   938→   938→    setErrorFields([]);
+   939→   939→    setShowSkeleton(true);
+   940→   940→    setResult(null);
+   941→   941→
+   942→   942→    setTimeout(() => {
+   943→   943→      const hoursMonth = h * d * 4.33;
+   944→   944→      const moneyMonth = hoursMonth * c;
+   945→   945→      setResult({ hours: hoursMonth, money: moneyMonth });
+   946→   946→      setShowSkeleton(false);
+   947→   947→    }, 600);
+   948→   948→  }, [hoursPerDay, daysPerWeek, costRaw]);
+   949→   949→
+   950→   950→  const handleCalcClick = (e: React.MouseEvent<HTMLElement>) => {
+   951→   951→    createRipple(e);
+   952→   952→    setBtnState("pressing");
+   953→   953→    setTimeout(() => setBtnState("rebounding"), 100);
+   954→   954→    setTimeout(() => {
+   955→   955→      setBtnState("idle");
+   956→   956→      calculate();
+   957→   957→    }, 250);
+   958→   958→  };
+   959→   959→
+   960→   960→  const dynamicWhatsAppMsg = encodeURIComponent(
+   961→   961→    `Olá Raphael! Com uma automação eu economizaria R$ ${result?.money.toFixed(2).replace(".", ",")} por mês (R$ ${(result?.money ? result.money * 12 : 0).toFixed(2).replace(".", ",")}/ano).${dailyTasks ? `\n\nNo meu dia a dia eu faço:\n${dailyTasks}` : ""} Gostaria de saber mais.`
+   962→   962→  );
+   963→   963→
+   964→   964→  return (
+   965→   965→    <section id="calculadora" className="py-[var(--section-py)] px-6 bg-fc-gray">
+   966→   966→      <div className="max-w-2xl mx-auto">
+   967→   967→        <div className="reveal-section text-center mb-12">
+   968→   968→          <h2 className="section-heading">
+   969→   969→            Descubra Quanto Tempo e Dinheiro Você Perde
+   970→   970→          </h2>
+   971→   971→          <div className="section-accent-line" />
+   972→   972→          <p className="text-fc-gray-text text-lg mt-5">
+   973→   973→            Responda 3 perguntas simples e veja o impacto real de automatizar
+   974→   974→            suas tarefas repetitivas.
+   975→   975→          </p>
+   976→   976→        </div>
+   977→   977→
+   978→   978→        <div className="reveal-section calc-card">
+   979→   979→          {/* ── Progress Bar ── */}
+   980→   980→          <div className="calc-progress" role="progressbar" aria-valuenow={filledCount} aria-valuemin={0} aria-valuemax={3}>
+   981→   981→            <div className="calc-progress-header">
+   982→   982→              <span className="calc-progress-label">Progresso</span>
+   983→   983→              <span className="calc-progress-count">
+   984→   984→                {filledCount}<span className="calc-progress-total"> / 3 campos</span>
+   985→   985→              </span>
+   986→   986→            </div>
+   987→   987→            <div className="calc-progress-track">
+   988→   988→              <div className="calc-progress-fill" style={{ width: `${(filledCount / 3) * 100}%` }} />
+   989→   989→            </div>
+   990→   990→            <div className="calc-progress-steps">
+   991→   991→              {STEP_LABELS.map((step, i) => (
+   992→   992→                <span key={step.num} className={`calc-progress-dot ${filledCount > i ? "active" : ""}`}>
+   993→   993→                  <span className="calc-progress-dot-inner" />
+   994→   994→                </span>
+   995→   995→              ))}
+   996→   996→            </div>
+   997→   997→          </div>
+   998→   998→
+   999→   999→          {/* ── Intro card ── */}
+  1000→  1000→          <div className="calc-intro">
+  1001→  1001→            <p>
+  1002→  1002→              Most tarefas repetitivas que você faz manualmente podem ser
+  1003→  1003→              automatizadas. Preencha abaixo para entender quanto tempo e
+  1004→  1004→              dinheiro sua empresa está perdendo sem automatização.
+  1005→  1005→            </p>
+  1006→  1006→            <div className="calc-textarea-wrapper">
+  1007→  1007→              <label htmlFor="daily-tasks" className="calc-textarea-label">
+  1008→  1008→                <MessageSquare className="w-3.5 h-3.5" strokeWidth={2} />
+  1009→  1009→                Descreva o que você faz no dia a dia (opcional)
+  1010→  1010→              </label>
+  1011→  1011→              <textarea
+  1012→  1012→                id="daily-tasks"
+  1013→  1013→                className="calc-textarea"
+  1014→  1014→                rows={3}
+  1015→  1015→                placeholder="Ex: Toda manhã copio dados de planilhas para enviar por e-mail, faço relatórios manuais no Excel, cadastro clientes um por um no sistema..."
+  1016→  1016→                value={dailyTasks}
+  1017→  1017→                onChange={(e) => setDailyTasks(e.target.value)}
+  1018→  1018→                maxLength={500}
+  1019→  1019→              />
+  1020→  1020→              <span className="calc-textarea-count">{dailyTasks.length}/500</span>
+  1021→  1021→            </div>
+  1022→  1022→          </div>
+  1023→  1023→
+  1024→  1024→          <div>
+  1025→  1025→            {/* ══════ FIELD 1 — Hours per day ══════ */}
+  1026→  1026→            <div
+  1027→  1027→              className={`calc-field ${
+  1028→  1028→                error && hasInteracted && errorFields.includes("horas por dia") ? "has-error" : ""
+  1029→  1029→              } ${
+  1030→  1030→                isFieldValid(hoursPerDay) && hoursPerDay !== "" ? "is-valid" : ""
+  1031→  1031→              }`}
+  1032→  1032→            >
+  1033→  1033→              <label htmlFor="hours-per-day" className="calc-label">
+  1034→  1034→                <span className="calc-step-badge">1</span>
+  1035→  1035→                <Clock className="label-icon" strokeWidth={2} />
+  1036→  1036→                <span className="calc-label-text">
+  1037→  1037→                  Horas gastas por dia com tarefas manuais
+  1038→  1038→                </span>
+  1039→  1039→                <span
+  1040→  1040→                  className="tooltip-trigger"
+  1041→  1041→                  onClick={() => toggleTooltip("hours")}
+  1042→  1042→                  onMouseEnter={() => showTooltip("hours")}
+  1043→  1043→                  onMouseLeave={() => hideTooltip()}
+  1044→  1044→                >
+  1045→  1045→                  <Info className="w-3.5 h-3.5" />
+  1046→  1046→                  <span
+  1047→  1047→                    className={`tooltip-content ${
+  1048→  1048→                      tooltipVisible === "hours" ? "visible" : ""
+  1049→  1049→                    }`}
+  1050→  1050→                  >
+  1051→  1051→                    {TOOLTIP_TEXTS.hours}
+  1052→  1052→                  </span>
+  1053→  1053→                </span>
+  1054→  1054→              </label>
+  1055→  1055→              <p className="calc-helper">{FIELD_HELPERS.hours}</p>
+  1056→  1056→              <div className="calc-input-wrapper">
+  1057→  1057→                <input
+  1058→  1058→                  id="hours-per-day"
+  1059→  1059→                  type="number"
+  1060→  1060→                  step="0.5"
+  1061→  1061→                  min="0"
+  1062→  1062→                  placeholder="Ex: 3"
+  1063→  1063→                  value={hoursPerDay}
+  1064→  1064→                  onChange={(e) => {
+  1065→  1065→                    if (!sanitizeValue(e.target.value, setHoursPerDay, "horas")) {
+  1066→  1066→                      clearError();
+  1067→  1067→                      setHoursPerDay(e.target.value);
+  1068→  1068→                    }
+  1069→  1069→                  }}
+  1070→  1070→                  className="calc-input"
+  1071→  1071→                  aria-describedby="hours-help"
+  1072→  1072→                />
+  1073→  1073→                <span
+  1074→  1074→                  className={`valid-check ${
+  1075→  1075→                    isFieldValid(hoursPerDay) && hoursPerDay ? "show" : ""
+  1076→  1076→                  }`}
+  1077→  1077→                >
+  1078→  1078→                  <Check strokeWidth={3} />
+  1079→  1079→                </span>
+  1080→  1080→              </div>
+  1081→  1081→              <span id="hours-help" className="sr-only">
+  1082→  1082→                Meia hora, 0.5
+  1083→  1083→              </span>
+  1084→  1084→            </div>
+  1085→  1085→
+  1086→  1086→            {/* ══════ FIELD 2 — Days per week ══════ */}
+  1087→  1087→            <div
+  1088→  1088→              className={`calc-field ${
+  1089→  1089→                error && hasInteracted && errorFields.includes("dias por semana") ? "has-error" : ""
+  1090→  1090→              } ${
+  1091→  1091→                isFieldValid(daysPerWeek) && daysPerWeek !== "" ? "is-valid" : ""
+  1092→  1092→              }`}
+  1093→  1093→            >
+  1094→  1094→              <label htmlFor="days-per-week" className="calc-label">
+  1095→  1095→                <span className="calc-step-badge">2</span>
+  1096→  1096→                <CalendarDays className="label-icon" strokeWidth={2} />
+  1097→  1097→                <span className="calc-label-text">
+  1098→  1098→                  Dias por semana que realiza essas tarefas
+  1099→  1099→                </span>
+  1100→  1100→                <span
+  1101→  1101→                  className="tooltip-trigger"
+  1102→  1102→                  onClick={() => toggleTooltip("days")}
+  1103→  1103→                  onMouseEnter={() => showTooltip("days")}
+  1104→  1104→                  onMouseLeave={() => hideTooltip()}
+  1105→  1105→                >
+  1106→  1106→                  <Info className="w-3.5 h-3.5" />
+  1107→  1107→                  <span
+  1108→  1108→                    className={`tooltip-content ${
+  1109→  1109→                      tooltipVisible === "days" ? "visible" : ""
+  1110→  1110→                    }`}
+  1111→  1111→                  >
+  1112→  1112→                    {TOOLTIP_TEXTS.days}
+  1113→  1113→                  </span>
+  1114→  1114→                </span>
+  1115→  1115→              </label>
+  1116→  1116→              <p className="calc-helper">{FIELD_HELPERS.days}</p>
+  1117→  1117→              <div className="calc-input-wrapper">
+  1118→  1118→                <input
+  1119→  1119→                  id="days-per-week"
+  1120→  1120→                  type="number"
+  1121→  1121→                  min="1"
+  1122→  1122→                  max="7"
+  1123→  1123→                  step="1"
+  1124→  1124→                  placeholder="Ex: 5"
+  1125→  1125→                  value={daysPerWeek}
+  1126→  1126→                  onChange={(e) => {
+  1127→  1127→                    if (!sanitizeValue(e.target.value, setDaysPerWeek, "dias")) {
+  1128→  1128→                      clearError();
+  1129→  1129→                      setDaysPerWeek(e.target.value);
+  1130→  1130→                    }
+  1131→  1131→                  }}
+  1132→  1132→                  className="calc-input"
+  1133→  1133→                  aria-describedby="days-help"
+  1134→  1134→                />
+  1135→  1135→                <span
+  1136→  1136→                  className={`valid-check ${
+  1137→  1137→                    isFieldValid(daysPerWeek) && daysPerWeek ? "show" : ""
+  1138→  1138→                  }`}
+  1139→  1139→                >
+  1140→  1140→                  <Check strokeWidth={3} />
+  1141→  1141→                </span>
+  1142→  1142→              </div>
+  1143→  1143→              <span id="days-help" className="sr-only">
+  1144→  1144→                De 1 a 7 dias por semana
+  1145→  1145→              </span>
+  1146→  1146→            </div>
+  1147→  1147→
+  1148→  1148→            {/* ══════ FIELD 3 — Cost per hour ══════ */}
+  1149→  1149→            <div
+  1150→  1150→              className={`calc-field ${
+  1151→  1151→                error && hasInteracted && errorFields.includes("custo por hora") ? "has-error" : ""
+  1152→  1152→              } ${costRaw > 0 ? "is-valid" : ""}`}
+  1153→  1153→            >
+  1154→  1154→              <label htmlFor="cost-per-hour" className="calc-label">
+  1155→  1155→                <span className="calc-step-badge">3</span>
+  1156→  1156→                <DollarSign className="label-icon" strokeWidth={2} />
+  1157→  1157→                <span className="calc-label-text">
+  1158→  1158→                  Custo da hora de trabalho (R$)
+  1159→  1159→                </span>
+  1160→  1160→                <span
+  1161→  1161→                  className="tooltip-trigger"
+  1162→  1162→                  onClick={() => toggleTooltip("cost")}
+  1163→  1163→                  onMouseEnter={() => showTooltip("cost")}
+  1164→  1164→                  onMouseLeave={() => hideTooltip()}
+  1165→  1165→                >
+  1166→  1166→                  <Info className="w-3.5 h-3.5" />
+  1167→  1167→                  <span
+  1168→  1168→                    className={`tooltip-content ${
+  1169→  1169→                      tooltipVisible === "cost" ? "visible" : ""
+  1170→  1170→                    }`}
+  1171→  1171→                  >
+  1172→  1172→                    {TOOLTIP_TEXTS.cost}
+  1173→  1173→                  </span>
+  1174→  1174→                </span>
+  1175→  1175→              </label>
+  1176→  1176→              <p className="calc-helper">{FIELD_HELPERS.cost}</p>
+  1177→  1177→              <div className="calc-input-wrapper">
+  1178→  1178→                <input
+  1179→  1179→                  id="cost-per-hour"
+  1180→  1180→                  type="text"
+  1181→  1181→                  inputMode="decimal"
+  1182→  1182→                  placeholder="R$ 0,00"
+  1183→  1183→                  value={costDisplay || ""}
+  1184→  1184→                  onChange={(e) => {
+  1185→  1185→                    const raw = parseBRL(e.target.value);
+  1186→  1186→                    setCostDisplay(raw > 0 ? formatBRL(raw) : "");
+  1187→  1187→                    setCostRaw(raw / 100);
+  1188→  1188→                    clearError();
+  1189→  1189→                  }}
+  1190→  1190→                  onFocus={(e) => e.target.select()}
+  1191→  1191→                  className="calc-input"
+  1192→  1192→                  aria-describedby="cost-help"
+  1193→  1193→                />
+  1194→  1194→                <span className={`valid-check ${costRaw > 0 ? "show" : ""}`}>
+  1195→  1195→                  <Check strokeWidth={3} />
+  1196→  1196→                </span>
+  1197→  1197→              </div>
+  1198→  1198→              <span id="cost-help" className="sr-only">
+  1199→  1199→                Valor em reais por hora
+  1200→  1200→              </span>
+  1201→  1201→            </div>
+  1202→  1202→
+  1203→  1203→            {/* ── Summary preview ── */}
+  1204→  1204→            {filledCount === 3 && !result && (
+  1205→  1205→              <div className="calc-summary animate-result-reveal">
+  1206→  1206→                <p className="calc-summary-text">
+  1207→  1207→                  <strong>Resumo:</strong> {hoursPerDay}h/dia × {daysPerWeek} dias/semana × {costDisplay}/hora
+  1208→  1208→                </p>
+  1209→  1209→              </div>
+  1210→  1210→            )}
+  1211→  1211→
+  1212→  1212→            {/* Calculate button with tactile feedback */}
+  1213→  1213→            <button
+  1214→  1214→              onClick={handleCalcClick}
+  1215→  1215→              className={`btn btn-primary w-full mt-2 ${
+  1216→  1216→                btnState === "pressing" ? "btn-pressing" : ""
+  1217→  1217→              } ${btnState === "rebounding" ? "btn-rebounding" : ""}`}
+  1218→  1218→            >
+  1219→  1219→              <span className="btn-label">Calcular Economia</span>
+  1220→  1220→              <ArrowRight className="w-4 h-4 opacity-70 ml-2" />
+  1221→  1221→            </button>
+  1222→  1222→
+  1223→  1223→            {/* Error message — specific fields */}
+  1224→  1224→            {error && hasInteracted && (
+  1225→  1225→              <div className="calc-error animate-result-reveal">
+  1226→  1226→                <AlertCircle strokeWidth={2.5} />
+  1227→  1227→                <span>
+  1228→  1228→                  Informe{" "}
+  1229→  1229→                  <strong>{errorFields.join(", ")}</strong> para ver o resultado.
+  1230→  1230→                </span>
+  1231→  1231→              </div>
+  1232→  1232→            )}
+  1233→  1233→          </div>
+  1234→  1234→
+  1235→  1235→          {/* Skeleton loading */}
+  1236→  1236→          {showSkeleton && (
+  1237→  1237→            <div className="skeleton-card mt-8">
+  1238→  1238→              <div className="skeleton-bar" style={{ width: "40%" }} />
+  1239→  1239→              <div className="flex gap-4">
+  1240→  1240→                <div className="skeleton-bar" style={{ width: "48%", height: "60px" }} />
+  1241→  1241→                <div className="skeleton-bar" style={{ width: "48%", height: "60px" }} />
+  1242→  1242→              </div>
+  1243→  1243→              <div className="skeleton-bar" style={{ width: "80%" }} />
+  1244→  1244→              <div className="skeleton-bar" style={{ width: "100%", height: "48px" }} />
+  1245→  1245→            </div>
+  1246→  1246→          )}
+  1247→  1247→
+  1248→  1248→          {/* Result Card */}
+  1249→  1249→          {result && (
+  1250→  1250→            <div
+  1251→  1251→              className="result-card mt-8 p-6 sm:p-8 animate-result-reveal"
+  1252→  1252→              role="status"
+  1253→  1253→              aria-live="polite"
+  1254→  1254→            >
+  1255→  1255→              <div className="flex items-center gap-2.5 mb-5">
+  1256→  1256→                <CheckCircle
+  1257→  1257→                  className="w-5 h-5 text-fc-whatsapp flex-shrink-0"
+  1258→  1258→                  strokeWidth={2.5}
+  1259→  1259→                />
+  1260→  1260→                <span className="font-bold text-fc-black text-lg tracking-[-0.02em]">
+  1261→  1261→                  Seu Resultado
+  1262→  1262→                </span>
+  1263→  1263→              </div>
+  1264→  1264→
+  1265→  1265→              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+  1266→  1266→                <div className="result-metric">
+  1267→  1267→                  <p className="result-metric-label">
+  1268→  1268→                    Horas economizadas/mês
+  1269→  1269→                  </p>
+  1270→  1270→                  <p className="result-metric-value text-fc-black">
+  1271→  1271→                    <CountUp value={result.hours.toFixed(1)} suffix="h" />
+  1272→  1272→                  </p>
+  1273→  1273→                </div>
+  1274→  1274→                <div className="result-metric">
+  1275→  1275→                  <p className="result-metric-label">
+  1276→  1276→                    Economia mensal (R$)
+  1277→  1277→                  </p>
+  1278→  1278→                  <p className="result-metric-value text-fc-red">
+  1279→  1279→                    <CountUp value={result.money.toFixed(2)} prefix="R$ " decimals={2} />
+  1280→  1280→                  </p>
+  1281→  1281→                </div>
+  1282→  1282→              </div>
+  1283→  1283→
+  1284→  1284→              {/* Annual projection */}
+  1285→  1285→              <div className="result-annual">
+  1286→  1286→                <div className="result-annual-inner">
+  1287→  1287→                  <p className="result-annual-label">
+  1288→  1288→                    Projeção anual (12 meses)
+  1289→  1289→                  </p>
+  1290→  1290→                  <p className="result-annual-value">
+  1291→  1291→                    <CountUp
+  1292→  1292→                      value={(result.money * 12).toFixed(2)}
+  1293→  1293→                      prefix="R$ "
+  1294→  1294→                      decimals={2}
+  1295→  1295→                    />
+  1296→  1296→                    <span className="result-annual-hours">
+  1297→  1297→                      / {Math.round(result.hours * 12)}h
+  1298→  1298→                    </span>
+  1299→  1299→                  </p>
+  1300→  1300→                </div>
+  1301→  1301→              </div>
+  1302→  1302→
+  1303→  1303→              <div className="result-impact">
+  1304→  1304→                Com uma automação da Freitas.corp, você economizaria{" "}
+  1305→  1305→                <strong>{result.hours.toFixed(1)} horas</strong> e{" "}
+  1306→  1306→                <strong>
+  1307→  1307→                  R$ {result.money.toFixed(2).replace(".", ",")}
+  1308→  1308→                </strong>{" "}
+  1309→  1309→                por mês — isso são{" "}
+  1310→  1310→                <strong>
+  1311→  1311→                  R$ {(result.money * 12).toFixed(2).replace(".", ",")} por ano
+  1312→  1312→                </strong>.
+  1313→  1313→              </div>
+  1314→  1314→
+  1315→  1315→              <a
+  1316→  1316→                href={`${WHATSAPP_BASE_URL}${dynamicWhatsAppMsg}`}
+  1317→  1317→                target="_blank"
+  1318→  1318→                rel="noopener noreferrer"
+  1319→  1319→                className="btn btn-whatsapp w-full"
+  1320→  1320→                onClick={
+  1321→  1321→                  createRipple as unknown as React.MouseEventHandler<HTMLAnchorElement>
+  1322→  1322→                }
+  1323→  1323→              >
+  1324→  1324→                Quero Automatizar Agora
+  1325→  1325→                <ArrowRight className="w-4 h-4 opacity-60" />
+  1326→  1326→              </a>
+  1327→  1327→            </div>
+  1328→  1328→          )}
+  1329→  1329→        </div>
+  1330→  1330→      </div>
+  1331→  1331→
+  1332→  1332→      {/* Micro toast */}
+  1333→  1333→      {toastMessage && (
+  1334→  1334→        <div
+  1335→  1335→          className={`micro-toast ${toastMessage ? "visible" : ""}`}
+  1336→  1336→          role="status"
+  1337→  1337→          aria-live="polite"
+  1338→  1338→        >
+  1339→  1339→          {toastMessage}
+  1340→  1340→        </div>
+  1341→  1341→      )}
+  1342→  1342→    </section>
+  1343→  1343→  );
+  1344→  1344→}
+  1345→  1345→
+  1346→  1346→/* ============================================
+  1347→  1347→   HOW IT WORKS
+  1348→  1348→   Shimmer line, step icons, circular reveal.
+  1349→  1349→   ============================================ */
+  1350→  1350→
+  1351→  1351→function HowItWorksSection() {
+  1352→  1352→  return (
+  1353→  1353→    <section className="py-[var(--section-py)] px-6 bg-fc-white">
+  1354→  1354→      <div className="max-w-6xl mx-auto">
+  1355→  1355→        <div className="reveal-section text-center mb-20">
+  1356→  1356→          <h2 className="section-heading">Simples, Rápido e Eficiente</h2>
+  1357→  1357→          <div className="section-accent-line" />
+  1358→  1358→        </div>
+  1359→  1359→
+  1360→  1360→        <div className="reveal-section relative stagger">
+  1361→  1361→          <div
+  1362→  1362→            className="hidden md:block shimmer-line-flow"
+  1363→  1363→            style={{
+  1364→  1364→              position: "absolute",
+  1365→  1365→              top: "2.375rem",
+  1366→  1366→              left: "18%",
+  1367→  1367→              right: "18%",
+  1368→  1368→            }}
+  1369→  1369→          />
+  1370→  1370→
+  1371→  1371→          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-6">
+  1372→  1372→            {STEPS.map((step, idx) => {
+  1373→  1373→              const StepIcon = STEP_ICONS[idx];
+  1374→  1374→              return (
+  1375→  1375→                <div
+  1376→  1376→                  key={idx}
+  1377→  1377→                  className="reveal-section step-item group"
+  1378→  1378→                  style={{ "--reveal-delay": `${idx * 120}ms` } as React.CSSProperties}
+  1379→  1379→                >
+  1380→  1380→                  <span
+  1381→  1381→                    className="step-watermark reveal-circle"
+  1382→  1382→                    style={{ "--reveal-delay": `${idx * 120}ms` } as React.CSSProperties}
+  1383→  1383→                  >
+  1384→  1384→                    {String(idx + 1).padStart(2, "0")}
+  1385→  1385→                  </span>
+  1386→  1386→                  <div className="step-circle mb-6 mx-auto">{idx + 1}</div>
+  1387→  1387→                  <div className="step-icon-wrapper">
+  1388→  1388→                    <StepIcon className="w-4 h-4" strokeWidth={1.5} />
+  1389→  1389→                  </div>
+  1390→  1390→                  <p className="step-text">{step}</p>
+  1391→  1391→                </div>
+  1392→  1392→              );
+  1393→  1393→            })}
+  1394→  1394→          </div>
+  1395→  1395→        </div>
+  1396→  1396→      </div>
+  1397→  1397→    </section>
+  1398→  1398→  );
+  1399→  1399→}
+  1400→  1400→
+  1401→  1401→/* ============================================
+  1402→  1402→   GUARANTEE SECTION
+  1403→  1403→   ============================================ */
+  1404→  1404→
+  1405→  1405→function GuaranteeSection() {
+  1406→  1406→  return (
+  1407→  1407→    <section id="garantia" className="guarantee-section py-[var(--section-py)] px-6">
+  1408→  1408→      <div className="relative z-10 max-w-3xl mx-auto text-center reveal-section">
+  1409→  1409→        <div className="guarantee-icon-ring mb-8 animate-gentle-float mx-auto">
+  1410→  1410→          <Shield className="w-9 h-9 text-fc-white" strokeWidth={1.5} />
+  1411→  1411→        </div>
+  1412→  1412→        <h2 className="text-3xl sm:text-4xl font-bold text-fc-white mb-6 tracking-[-0.025em]">
+  1413→  1413→          Garantia de Satisfação
+  1414→  1414→        </h2>
+  1415→  1415→        <p className="text-fc-white/85 text-lg leading-relaxed mb-10 max-w-2xl mx-auto">
+  1416→  1416→          Todas as soluções entregues pela Freitas.corp possuem garantia de
+  1417→  1417→          funcionamento e suporte técnico dedicado. Se algo não sair como
+  1418→  1418→          combinado, nós resolvemos.
+  1419→  1419→        </p>
+  1420→  1420→        <a
+  1421→  1421→          href={`${WHATSAPP_BASE_URL}${WHATSAPP_DEFAULT_MSG}`}
+  1422→  1422→          target="_blank"
+  1423→  1423→          rel="noopener noreferrer"
+  1424→  1424→          className="btn btn-white"
+  1425→  1425→          onClick={
+  1426→  1426→            createRipple as unknown as React.MouseEventHandler<HTMLAnchorElement>
+  1427→  1427→          }
+  1428→  1428→        >
+  1429→  1429→          Solicitar Orçamento
+  1430→  1430→          <ArrowRight className="w-4 h-4 opacity-50" />
+  1431→  1431→        </a>
+  1432→  1432→      </div>
+  1433→  1433→    </section>
+  1434→  1434→  );
+  1435→  1435→}
+  1436→  1436→
+  1437→  1437→/* ============================================
+  1438→  1438→   FAQ SECTION
+  1439→  1439→   ============================================ */
+  1440→  1440→
+  1441→  1441→function FAQItem({ item, index }: { item: (typeof FAQ_ITEMS)[0]; index: number }) {
+  1442→  1442→  const [open, setOpen] = useState(false);
+  1443→  1443→  const [contentHeight, setContentHeight] = useState(0);
+  1444→  1444→  const contentRef = useRef<HTMLDivElement>(null);
+  1445→  1445→
+  1446→  1446→  useEffect(() => {
+  1447→  1447→    if (contentRef.current) {
+  1448→  1448→      setContentHeight(contentRef.current.scrollHeight);
+  1449→  1449→    }
+  1450→  1450→  }, [item.a]);
+  1451→  1451→
+  1452→  1452→  return (
+  1453→  1453→    <div
+  1454→  1454→      className={`faq-item reveal-section ${open ? "faq-open" : ""}`}
+  1455→  1455→      style={{ "--reveal-delay": `${index * 80}ms` } as React.CSSProperties}
+  1456→  1456→    >
+  1457→  1457→      <button
+  1458→  1458→        className="faq-question"
+  1459→  1459→        onClick={() => setOpen(!open)}
+  1460→  1460→        aria-expanded={open}
+  1461→  1461→      >
+  1462→  1462→        <span className="faq-q-text">{item.q}</span>
+  1463→  1463→        <ChevronDown
+  1464→  1464→          className={`faq-chevron ${open ? "faq-chevron-open" : ""}`}
+  1465→  1465→          strokeWidth={2}
+  1466→  1466→        />
+  1467→  1467→      </button>
+  1468→  1468→      <div
+  1469→  1469→        className="faq-answer-wrapper"
+  1470→  1470→        style={{
+  1471→  1471→          maxHeight: open ? `${contentHeight}px` : "0",
+  1472→  1472→        }}
+  1473→  1473→      >
+  1474→  1474→        <div className="faq-answer" ref={contentRef}>
+  1475→  1475→          {item.a}
+  1476→  1476→        </div>
+  1477→  1477→      </div>
+  1478→  1478→    </div>
+  1479→  1479→  );
+  1480→  1480→}
+  1481→  1481→
+  1482→  1482→function FAQSection() {
+  1483→  1483→  return (
+  1484→  1484→    <section className="py-[var(--section-py)] px-6 bg-fc-gray">
+  1485→  1485→      <div className="max-w-2xl mx-auto">
+  1486→  1486→        <div className="reveal-section text-center mb-12">
+  1487→  1487→          <h2 className="section-heading">Perguntas Frequentes</h2>
+  1488→  1488→          <div className="section-accent-line" />
+  1489→  1489→          <p className="text-fc-gray-text text-lg mt-5">
+  1490→  1490→            Tire suas dúvidas sobre nossos serviços.
+  1491→  1491→          </p>
+  1492→  1492→        </div>
+  1493→  1493→        <div className="flex flex-col gap-3">
+  1494→  1494→          {FAQ_ITEMS.map((item, idx) => (
+  1495→  1495→            <FAQItem key={idx} item={item} index={idx} />
+  1496→  1496→          ))}
+  1497→  1497→        </div>
+  1498→  1498→      </div>
+  1499→  1499→    </section>
+  1500→  1500→  );
+  1501→  1501→}
+  1502→  1502→
+  1503→  1503→/* ============================================
+  1504→  1504→   ABOUT SECTION
+  1505→  1505→   Rotating border avatar.
+  1506→  1506→   ============================================ */
+  1507→  1507→
+  1508→  1508→function AboutSection() {
+  1509→  1509→  return (
+  1510→  1510→    <section id="contato" className="py-[var(--section-py)] px-6 bg-fc-white">
+  1511→  1511→      <div className="max-w-2xl mx-auto text-center reveal-section">
+  1512→  1512→        <div className="avatar-ring-anim">
+  1513→  1513→          <div className="about-avatar">
+  1514→  1514→            <span className="about-avatar-initials">RF</span>
+  1515→  1515→          </div>
+  1516→  1516→        </div>
+  1517→  1517→
+  1518→  1518→        <h3 className="text-2xl font-bold text-fc-black mb-1 tracking-[-0.02em]">
+  1519→  1519→          Raphael Freitas dos Santos
+  1520→  1520→        </h3>
+  1521→  1521→        <p className="text-fc-red font-semibold mb-6 text-xs tracking-widest uppercase">
+  1522→  1522→          Fundador &amp; Desenvolvedor
+  1523→  1523→        </p>
+  1524→  1524→        <p className="text-fc-gray-text text-lg leading-relaxed mb-8 max-w-lg mx-auto">
+  1525→  1525→          Sou desenvolvedor de software especializado em Python e tecnologias
+  1526→  1526→          web. Crio desde sites e sistemas web automatizados até automações
+  1527→  1527→          inteligentes que eliminam tarefas repetitivas. Meu objetivo é ajudar
+  1528→  1528→          pequenas empresas a usarem tecnologia de forma simples e eficaz
+  1529→  1529→          para resolver problemas reais do dia a dia.
+  1530→  1530→        </p>
+  1531→  1531→
+  1532→  1532→        {/* Contact Info */}
+  1533→  1533→        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
+  1534→  1534→          <a
+  1535→  1535→            href={`tel:+${WHATSAPP_NUMBER}`}
+  1536→  1536→            className="about-contact-item"
+  1537→  1537→          >
+  1538→  1538→            <Phone className="w-4 h-4 text-fc-red" strokeWidth={2} />
+  1539→  1539→            <span>{PHONE_DISPLAY}</span>
+  1540→  1540→          </a>
+  1541→  1541→          <a
+  1542→  1542→            href={`mailto:${EMAIL_DISPLAY}`}
+  1543→  1543→            className="about-contact-item"
+  1544→  1544→          >
+  1545→  1545→            <Mail className="w-4 h-4 text-fc-red" strokeWidth={2} />
+  1546→  1546→            <span>{EMAIL_DISPLAY}</span>
+  1547→  1547→          </a>
+  1548→  1548→        </div>
+  1549→  1549→
+  1550→  1550→        <div className="flex items-center justify-center gap-3">
+  1551→  1551→          <a
+  1552→  1552→            href={LINKEDIN_URL}
+  1553→  1553→            target="_blank"
+  1554→  1554→            rel="noopener noreferrer"
+  1555→  1555→            className="social-btn"
+  1556→  1556→            aria-label="LinkedIn"
+  1557→  1557→          >
+  1558→  1558→            <Linkedin className="w-[1.125rem] h-[1.125rem]" strokeWidth={1.5} />
+  1559→  1559→          </a>
+  1560→  1560→          <a
+  1561→  1561→            href={GITHUB_URL}
+  1562→  1562→            target="_blank"
+  1563→  1563→            rel="noopener noreferrer"
+  1564→  1564→            className="social-btn"
+  1565→  1565→            aria-label="GitHub"
+  1566→  1566→          >
+  1567→  1567→            <Github className="w-[1.125rem] h-[1.125rem]" strokeWidth={1.5} />
+  1568→  1568→          </a>
+  1569→  1569→          <a
+  1570→  1570→            href={`${WHATSAPP_BASE_URL}${WHATSAPP_DEFAULT_MSG}`}
+  1571→  1571→            target="_blank"
+  1572→  1572→            rel="noopener noreferrer"
+  1573→  1573→            className="social-btn social-btn-whatsapp"
+  1574→  1574→            aria-label="WhatsApp"
+  1575→  1575→          >
+  1576→  1576→            <MessageCircle className="w-[1.125rem] h-[1.125rem]" strokeWidth={1.5} />
+  1577→  1577→          </a>
+  1578→  1578→        </div>
+  1579→  1579→      </div>
+  1580→  1580→    </section>
+  1581→  1581→  );
+  1582→  1582→}
+  1583→  1583→
+  1584→  1584→/* ============================================
+  1585→  1585→   FOOTER
+  1586→  1586→   Gradient line at top.
+  1587→  1587→   ============================================ */
+  1588→  1588→
+  1589→  1589→function Footer() {
+  1590→  1590→  return (
+  1591→  1591→    <footer className="bg-[#080808] py-8 px-6 mt-auto">
+  1592→  1592→      <div className="footer-gradient-line" aria-hidden="true" />
+  1593→  1593→      <div className="max-w-6xl mx-auto">
+  1594→  1594→        {/* Top row: brand + contact */}
+  1595→  1595→        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
+  1596→  1596→          <a
+  1597→  1597→            href="#inicio"
+  1598→  1598→            onClick={(e) => { e.preventDefault(); scrollTo("#inicio"); }}
+  1599→  1599→            className="text-white text-lg font-bold tracking-tight"
+  1600→  1600→          >
+  1601→  1601→            Freitas<span className="text-fc-red">.corp</span>
+  1602→  1602→          </a>
+  1603→  1603→          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+  1604→  1604→            <a
+  1605→  1605→              href={`tel:+${WHATSAPP_NUMBER}`}
+  1606→  1606→              className="footer-link"
+  1607→  1607→            >
+  1608→  1608→              <Phone className="w-3.5 h-3.5" strokeWidth={2} />
+  1609→  1609→              {PHONE_DISPLAY}
+  1610→  1610→            </a>
+  1611→  1611→            <a
+  1612→  1612→              href={`mailto:${EMAIL_DISPLAY}`}
+  1613→  1613→              className="footer-link"
+  1614→  1614→            >
+  1615→  1615→              <Mail className="w-3.5 h-3.5" strokeWidth={2} />
+  1616→  1616→              {EMAIL_DISPLAY}
+  1617→  1617→            </a>
+  1618→  1618→          </div>
+  1619→  1619→        </div>
+  1620→  1620→        {/* Divider */}
+  1621→  1621→        <div className="h-px bg-white/5 mb-6" />
+  1622→  1622→        {/* Bottom row: copyright + socials */}
+  1623→  1623→        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+  1624→  1624→          <p className="text-[#444] text-sm tracking-wide">
+  1625→  1625→            © {new Date().getFullYear()} Freitas.corp — Todos os direitos reservados.
+  1626→  1626→          </p>
+  1627→  1627→          <div className="flex items-center gap-2">
+  1628→  1628→            <a
+  1629→  1629→              href={LINKEDIN_URL}
+  1630→  1630→              target="_blank"
+  1631→  1631→              rel="noopener noreferrer"
+  1632→  1632→              className="footer-social-link"
+  1633→  1633→              aria-label="LinkedIn"
+  1634→  1634→            >
+  1635→  1635→              <Linkedin className="w-[1.125rem] h-[1.125rem]" strokeWidth={1.5} />
+  1636→  1636→            </a>
+  1637→  1637→            <a
+  1638→  1638→              href={GITHUB_URL}
+  1639→  1639→              target="_blank"
+  1640→  1640→              rel="noopener noreferrer"
+  1641→  1641→              className="footer-social-link"
+  1642→  1642→              aria-label="GitHub"
+  1643→  1643→            >
+  1644→  1644→              <Github className="w-[1.125rem] h-[1.125rem]" strokeWidth={1.5} />
+  1645→  1645→            </a>
+  1646→  1646→            <a
+  1647→  1647→              href={`${WHATSAPP_BASE_URL}${WHATSAPP_DEFAULT_MSG}`}
+  1648→  1648→              target="_blank"
+  1649→  1649→              rel="noopener noreferrer"
+  1650→  1650→              className="footer-social-link"
+  1651→  1651→              aria-label="WhatsApp"
+  1652→  1652→            >
+  1653→  1653→              <MessageCircle className="w-[1.125rem] h-[1.125rem]" strokeWidth={1.5} />
+  1654→  1654→            </a>
+  1655→  1655→          </div>
+  1656→  1656→        </div>
+  1657→  1657→      </div>
+  1658→  1658→    </footer>
+  1659→  1659→  );
+  1660→  1660→}
+  1661→  1661→
+  1662→  1662→/* ============================================
+  1663→  1663→   WHATSAPP FAB
+  1664→  1664→   ============================================ */
+  1665→  1665→
+  1666→  1666→function WhatsAppButton() {
+  1667→  1667→  return (
+  1668→  1668→    <a
+  1669→  1669→      href={`${WHATSAPP_BASE_URL}${WHATSAPP_DEFAULT_MSG}`}
+  1670→  1670→      target="_blank"
+  1671→  1671→      rel="noopener noreferrer"
+  1672→  1672→      className="whatsapp-fab animate-fab-pulse"
+  1673→  1673→      aria-label="Contato via WhatsApp"
+  1674→  1674→    >
+  1675→  1675→      <MessageCircle className="w-7 h-7 text-fc-white" strokeWidth={2} />
+  1676→  1676→    </a>
+  1677→  1677→  );
+  1678→  1678→}
+  1679→  1679→
+  1680→  1680→/* ============================================
+  1681→  1681→   MAIN PAGE
+  1682→  1682→   ============================================ */
+  1683→  1683→
+  1684→  1684→export default function HomePage() {
+  1685→  1685→  const wrapperRef = useSectionReveal();
+  1686→  1686→
+  1687→  1687→  return (
+  1688→  1688→    <div ref={wrapperRef} className="min-h-screen flex flex-col">
+  1689→  1689→      <PageProgress />
+  1690→  1690→      <Header />
+  1691→  1691→      <ParallaxElements />
+  1692→  1692→      <main className="flex-1">
+  1693→  1693→        <HeroSection />
+  1694→  1694→        <TrustBarSection />
+  1695→  1695→        <ServicesSection />
+  1696→  1696→        <CalculatorSection />
+  1697→  1697→        <HowItWorksSection />
+  1698→  1698→        <GuaranteeSection />
+  1699→  1699→        <FAQSection />
+  1700→  1700→        <AboutSection />
+  1701→  1701→      </main>
+  1702→  1702→      <Footer />
+  1703→  1703→      <WhatsAppButton />
+  1704→  1704→    </div>
+  1705→  1705→  );
+  1706→  1706→}
+  1707→  1707→

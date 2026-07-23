@@ -31,6 +31,7 @@ import {
   Briefcase,
   TrendingUp,
   Globe,
+  HelpCircle,
 } from "lucide-react";
 
 /* ============================================
@@ -998,21 +999,19 @@ function CalculatorSection() {
 
           {/* ── Intro card ── */}
           <div className="calc-intro">
-            <p>
-              Most tarefas repetitivas que você faz manualmente podem ser
-              automatizadas. Preencha abaixo para entender quanto tempo e
-              dinheiro sua empresa está perdendo sem automatização.
+            <p className="calc-intro-highlight">
+              <MessageSquare className="calc-intro-icon" strokeWidth={2} />
+              Descreva suas tarefas do dia a dia e receba uma análise personalizada
+            </p>
+            <p className="calc-intro-sub">
+              Quanto tempo você gasta com tarefas manuais e repetitivas? Conte-nos o que você faz no seu cotidiano para que possamos pensar na melhor solução de automação para você.
             </p>
             <div className="calc-textarea-wrapper">
-              <label htmlFor="daily-tasks" className="calc-textarea-label">
-                <MessageSquare className="w-3.5 h-3.5" strokeWidth={2} />
-                Descreva o que você faz no dia a dia (opcional)
-              </label>
               <textarea
                 id="daily-tasks"
                 className="calc-textarea"
-                rows={3}
-                placeholder="Ex: Toda manhã copio dados de planilhas para enviar por e-mail, faço relatórios manuais no Excel, cadastro clientes um por um no sistema..."
+                rows={4}
+                placeholder="Ex: Toda manhã copio dados de planilhas para enviar por e-mail, faço relatórios manuais no Excel, cadastro clientes um por um no sistema, verificaro estoque manualmente..."
                 value={dailyTasks}
                 onChange={(e) => setDailyTasks(e.target.value)}
                 maxLength={500}
@@ -1438,16 +1437,8 @@ function GuaranteeSection() {
    FAQ SECTION
    ============================================ */
 
-function FAQItem({ item, index }: { item: (typeof FAQ_ITEMS)[0]; index: number }) {
-  const [open, setOpen] = useState(false);
-  const [contentHeight, setContentHeight] = useState(0);
-  const contentRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (contentRef.current) {
-      setContentHeight(contentRef.current.scrollHeight);
-    }
-  }, [item.a]);
+function FAQItem({ item, index, defaultOpen }: { item: (typeof FAQ_ITEMS)[0]; index: number; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen ?? false);
 
   return (
     <div
@@ -1459,19 +1450,15 @@ function FAQItem({ item, index }: { item: (typeof FAQ_ITEMS)[0]; index: number }
         onClick={() => setOpen(!open)}
         aria-expanded={open}
       >
+        <span className="faq-q-num">{String(index + 1).padStart(2, "0")}</span>
         <span className="faq-q-text">{item.q}</span>
         <ChevronDown
           className={`faq-chevron ${open ? "faq-chevron-open" : ""}`}
           strokeWidth={2}
         />
       </button>
-      <div
-        className="faq-answer-wrapper"
-        style={{
-          maxHeight: open ? `${contentHeight}px` : "0",
-        }}
-      >
-        <div className="faq-answer" ref={contentRef}>
+      <div className="faq-answer-wrapper">
+        <div className="faq-answer">
           {item.a}
         </div>
       </div>
@@ -1484,6 +1471,9 @@ function FAQSection() {
     <section className="py-[var(--section-py)] px-6 bg-fc-gray">
       <div className="max-w-2xl mx-auto">
         <div className="reveal-section text-center mb-12">
+          <span className="section-icon-wrap">
+            <HelpCircle className="section-icon" strokeWidth={1.5} />
+          </span>
           <h2 className="section-heading">Perguntas Frequentes</h2>
           <div className="section-accent-line" />
           <p className="text-fc-gray-text text-lg mt-5">
@@ -1492,7 +1482,7 @@ function FAQSection() {
         </div>
         <div className="flex flex-col gap-3">
           {FAQ_ITEMS.map((item, idx) => (
-            <FAQItem key={idx} item={item} index={idx} />
+            <FAQItem key={idx} item={item} index={idx} defaultOpen={idx === 0} />
           ))}
         </div>
       </div>
