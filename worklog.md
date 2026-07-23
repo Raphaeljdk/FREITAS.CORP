@@ -199,3 +199,29 @@ Stage Summary:
 - Calculator intro now says "Descreva suas tarefas do dia a dia e receba uma análise personalizada"
 - Section icon added to FAQ heading for visual consistency
 - All lint checks pass, no compilation errors
+
+---
+Task ID: 2
+Agent: Main Agent
+Task: Add web dev showcase section + fix FAQ bugs
+
+Work Log:
+- Diagnosed FAQ issue: CSS grid `grid-template-rows: 0fr` approach was unreliable, missing `min-height: 0` on child
+- Completely rewrote FAQ to use simple conditional rendering (`{open && ...}`) with CSS animation `faqSlideIn`
+- Removed `reveal-section` class from FAQ items to prevent intersection observer conflicts
+- Added `faq-list` wrapper, `faq-answer-text` paragraph for proper semantics
+- Created new WebDevSection component with 6 service cards (Sites Institucionais, Landing Pages, Design Responsivo, Integração WhatsApp, SEO, Sistemas Web Automatizados)
+- Added 3 CTA buttons: "Quero Criar um Site", "Quero um Sistema Web", "Quero Automatizar" - each links to WhatsApp with specific message
+- Added trust note with free estimate promise
+- Added new CSS classes: .webdev-section, .webdev-subtitle, .webdev-grid, .webdev-card, .webdev-card-icon, .webdev-card-title, .webdev-card-desc, .webdev-ctas, .webdev-trust, webdevFadeIn keyframe
+- Added new icon imports: Layout, Palette, Smartphone, Eye, FileText
+- Added WEB_SERVICES constant array with 6 items
+- Verified with Agent Browser: all sections render, FAQ accordion toggles correctly, CTAs are clickable
+
+Stage Summary:
+- FAQ completely rewritten - now uses simple conditional rendering with slide animation, no CSS grid tricks
+- FAQ first item opens by default, all others togglable
+- New "Precisa de um Site ou Sistema?" section placed right after hero
+- 6 service cards in responsive grid (1 col mobile, 2 col tablet, 3 col desktop)
+- 3 WhatsApp CTA buttons with specific messages for each service type
+- All lint checks pass, no compilation errors

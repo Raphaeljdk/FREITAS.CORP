@@ -32,6 +32,11 @@ import {
   TrendingUp,
   Globe,
   HelpCircle,
+  Layout,
+  Palette,
+  Smartphone,
+  Eye,
+  FileText,
 } from "lucide-react";
 
 /* ============================================
@@ -121,6 +126,40 @@ const TECH_STACK = [
   { name: "PostgreSQL", color: "#4169E1" },
   { name: "Tailwind", color: "#06B6D4" },
 ];
+
+const WEB_SERVICES = [
+  {
+    icon: Layout,
+    title: "Sites Institucionais",
+    desc: "Sites profissionais que transmitem credibilidade e confiança para sua empresa. Design moderno, rápido e otimizado para Google.",
+  },
+  {
+    icon: FileText,
+    title: "Landing Pages",
+    desc: "Páginas de alta conversão para campanhas, lançamentos e captação de leads. Foco total em resultado.",
+  },
+  {
+    icon: Palette,
+    title: "Design Responsivo",
+    desc: "Todos os sites funcionam perfeitamente em celular, tablet e computador. Experiência impecável em qualquer tela.",
+  },
+  {
+    icon: Smartphone,
+    title: "Integração WhatsApp",
+    desc: "Botões de contato, chat automático e integração direta com WhatsApp para facilitar a comunicação com seus clientes.",
+  },
+  {
+    icon: Eye,
+    title: "Otimizado para SEO",
+    desc: "Técnicas de posicionamento para que seu site seja encontrado no Google por clientes que buscam seus serviços.",
+  },
+  {
+    icon: Settings,
+    title: "Sistemas Web Automatizados",
+    desc: "Sistemas completos com automação: controle de estoque, agendamento, financeiro e muito mais — tudo integrado.",
+  },
+];
+
 
 const FAQ_ITEMS = [
   {
@@ -665,6 +704,97 @@ function HeroSection() {
           >
             Ver Soluções
           </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================
+   WEB DEVELOPMENT SHOWCASE SECTION
+   Sites, Landing Pages, Sistemas
+   ============================================ */
+
+function WebDevSection() {
+  const siteMsg = encodeURIComponent("Olá Raphael! Gostaria de criar um site para minha empresa.");
+  const systemMsg = encodeURIComponent("Olá Raphael! Gostaria de criar um sistema web automatizado para minha empresa.");
+  const autoMsg = encodeURIComponent("Olá Raphael! Preciso automatizar tarefas do meu negócio.");
+
+  return (
+    <section className="webdev-section">
+      <div className="max-w-5xl mx-auto px-6">
+        {/* Header */}
+        <div className="text-center mb-12">
+          <span className="section-icon-wrap">
+            <Monitor className="section-icon" strokeWidth={1.5} />
+          </span>
+          <h2 className="section-heading">
+            Precisa de um Site ou Sistema?
+          </h2>
+          <div className="section-accent-line" />
+          <p className="webdev-subtitle">
+            Criamos sites, landing pages e sistemas web automatizados sob medida. 
+            Tudo o que sua empresa precisa para se destacar na internet e otimizar seus processos.
+          </p>
+        </div>
+
+        {/* Services Grid */}
+        <div className="webdev-grid">
+          {WEB_SERVICES.map((item, idx) => {
+            const Icon = item.icon;
+            return (
+              <div key={idx} className="webdev-card" style={{ animationDelay: `${idx * 80}ms` }}>
+                <div className="webdev-card-icon">
+                  <Icon className="w-5 h-5" strokeWidth={1.5} />
+                </div>
+                <h3 className="webdev-card-title">{item.title}</h3>
+                <p className="webdev-card-desc">{item.desc}</p>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* CTAs */}
+        <div className="webdev-ctas">
+          <a
+            href={`${WHATSAPP_BASE_URL}${siteMsg}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-primary"
+            onClick={createRipple as unknown as React.MouseEventHandler<HTMLAnchorElement>}
+          >
+            <Monitor className="w-5 h-5" strokeWidth={2} />
+            Quero Criar um Site
+            <ArrowRight className="w-4 h-4 opacity-50" />
+          </a>
+          <a
+            href={`${WHATSAPP_BASE_URL}${systemMsg}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-outline"
+            onClick={createRipple as unknown as React.MouseEventHandler<HTMLAnchorElement>}
+          >
+            <Settings className="w-5 h-5" strokeWidth={2} />
+            Quero um Sistema Web
+            <ArrowRight className="w-4 h-4 opacity-50" />
+          </a>
+          <a
+            href={`${WHATSAPP_BASE_URL}${autoMsg}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-whatsapp"
+            onClick={createRipple as unknown as React.MouseEventHandler<HTMLAnchorElement>}
+          >
+            <Zap className="w-5 h-5" strokeWidth={2} />
+            Quero Automatizar
+            <ArrowRight className="w-4 h-4 opacity-50" />
+          </a>
+        </div>
+
+        {/* Trust note */}
+        <div className="webdev-trust">
+          <CheckCircle className="w-4 h-4 text-fc-whatsapp flex-shrink-0" strokeWidth={2} />
+          <span>Orçamento gratuito e sem compromisso — converse conosco pelo WhatsApp</span>
         </div>
       </div>
     </section>
@@ -1437,13 +1567,13 @@ function GuaranteeSection() {
    FAQ SECTION
    ============================================ */
 
-function FAQItem({ item, index, defaultOpen }: { item: (typeof FAQ_ITEMS)[0]; index: number; defaultOpen?: boolean }) {
-  const [open, setOpen] = useState(defaultOpen ?? false);
+function FAQItem({ item, index }: { item: (typeof FAQ_ITEMS)[0]; index: number }) {
+  const [open, setOpen] = useState(index === 0);
 
   return (
     <div
-      className={`faq-item reveal-section ${open ? "faq-open" : ""}`}
-      style={{ "--reveal-delay": `${index * 80}ms` } as React.CSSProperties}
+      className={`faq-item ${open ? "faq-open" : ""}`}
+      style={{ animationDelay: `${index * 60}ms` }}
     >
       <button
         className="faq-question"
@@ -1454,14 +1584,14 @@ function FAQItem({ item, index, defaultOpen }: { item: (typeof FAQ_ITEMS)[0]; in
         <span className="faq-q-text">{item.q}</span>
         <ChevronDown
           className={`faq-chevron ${open ? "faq-chevron-open" : ""}`}
-          strokeWidth={2}
+          size={18}
         />
       </button>
-      <div className="faq-answer-wrapper">
-        <div className="faq-answer">
-          {item.a}
+      {open && (
+        <div className="faq-answer" key={item.q}>
+          <p className="faq-answer-text">{item.a}</p>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -1470,7 +1600,7 @@ function FAQSection() {
   return (
     <section className="py-[var(--section-py)] px-6 bg-fc-gray">
       <div className="max-w-2xl mx-auto">
-        <div className="reveal-section text-center mb-12">
+        <div className="text-center mb-10">
           <span className="section-icon-wrap">
             <HelpCircle className="section-icon" strokeWidth={1.5} />
           </span>
@@ -1480,9 +1610,9 @@ function FAQSection() {
             Tire suas dúvidas sobre nossos serviços.
           </p>
         </div>
-        <div className="flex flex-col gap-3">
+        <div className="faq-list">
           {FAQ_ITEMS.map((item, idx) => (
-            <FAQItem key={idx} item={item} index={idx} defaultOpen={idx === 0} />
+            <FAQItem key={idx} item={item} index={idx} />
           ))}
         </div>
       </div>
@@ -1681,6 +1811,7 @@ export default function HomePage() {
       <ParallaxElements />
       <main className="flex-1">
         <HeroSection />
+        <WebDevSection />
         <TrustBarSection />
         <ServicesSection />
         <CalculatorSection />
