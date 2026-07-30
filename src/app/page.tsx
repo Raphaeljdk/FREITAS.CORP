@@ -37,6 +37,9 @@ import {
   Smartphone,
   Eye,
   FileText,
+  Brain,
+  Sparkles,
+  ExternalLink,
 } from "lucide-react";
 
 /* ============================================
@@ -55,6 +58,7 @@ const GITHUB_URL = "https://github.com/Raphaeljdk";
 const NAV_LINKS = [
   { label: "Início", href: "#inicio" },
   { label: "Serviços", href: "#servicos" },
+  { label: "Projetos", href: "#projetos" },
   { label: "Calculadora", href: "#calculadora" },
   { label: "Garantia", href: "#garantia" },
   { label: "Contato", href: "#contato" },
@@ -126,6 +130,42 @@ const TECH_STACK = [
   { name: "PostgreSQL", color: "#4169E1" },
   { name: "Tailwind", color: "#06B6D4" },
 ];
+
+const PROJECT_SHOWCASE = {
+  title: "Study AI",
+  tagline: "Seu Sensei Pessoal com Inteligência Evolutiva",
+  description: "Uma plataforma de IA que vai além do simples chat. O Sensei lembra de cada conversa, evolui com você e ensina com profundidade — sobre qualquer assunto.",
+  launched: "28/07/2025",
+  url: "https://study-ai-nine-xi.vercel.app",
+  features: [
+    {
+      icon: Brain,
+      title: "Memória Persistente",
+      desc: "Lembra de cada conversa e aprendizado. Quanto mais você interage, mais ele se adapta.",
+    },
+    {
+      icon: TrendingUp,
+      title: "Inteligência Evolutiva",
+      desc: 'Comece como "Aprendiz" e avance até "Transcendente". Cada interação eleva seu nível.',
+    },
+    {
+      icon: Globe,
+      title: "Respostas Universais",
+      desc: "Filosofia, tecnologia, ciência, arte ou vida — respostas profundas e personalizadas.",
+    },
+    {
+      icon: Sparkles,
+      title: "Método Sensei",
+      desc: "Explicação → Exemplo → Reflexão. Termina com uma pergunta que instiga o pensamento crítico.",
+    },
+  ],
+  tech: ["Next.js 14", "Prisma ORM", "Neon DB", "NextAuth.js", "ZAI API", "Tailwind CSS"],
+  stats: [
+    { value: "IA Evolutiva", label: "Sistema" },
+    { value: "Memória", label: "Persistente" },
+    { value: "Universal", label: "Conhecimento" },
+  ],
+};
 
 const WEB_SERVICES = [
   {
@@ -966,6 +1006,64 @@ function CountUp({
    tactile button, negative prevention, micro-toast,
    accessibility.
    ============================================ */
+
+function ProjectShowcaseSection() {
+  return (
+    <section id="projetos" className="py-[var(--section-py)] px-6 bg-fc-washi reveal-section">
+      <div className="max-w-5xl mx-auto">
+        <div className="text-center mb-12">
+          <span className="project-launch-badge">Lançado em Julho 2025</span>
+          <h2 className="section-heading">{PROJECT_SHOWCASE.title}</h2>
+          <div className="section-accent-line" />
+          <p className="project-tagline">{PROJECT_SHOWCASE.tagline}</p>
+        </div>
+
+        <div className="project-hero-card">
+          <div className="project-hero-content">
+            <p className="project-description">{PROJECT_SHOWCASE.description}</p>
+            <div className="project-stats-row">
+              {PROJECT_SHOWCASE.stats.map((stat, i) => (
+                <div key={i} className="project-stat">
+                  <span className="project-stat-value">{stat.value}</span>
+                  <span className="project-stat-label">{stat.label}</span>
+                </div>
+              ))}
+            </div>
+            <div className="project-tech-badges">
+              {PROJECT_SHOWCASE.tech.map((t, i) => (
+                <span key={i} className="project-tech-badge">{t}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="project-features-grid">
+          {PROJECT_SHOWCASE.features.map((feat, i) => {
+            const Icon = feat.icon;
+            return (
+              <div key={i} className="project-feature-card">
+                <div className="project-feature-icon">
+                  <Icon className="w-5 h-5" strokeWidth={1.5} />
+                </div>
+                <h3 className="project-feature-title">{feat.title}</h3>
+                <p className="project-feature-desc">{feat.desc}</p>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="project-cta-row">
+          <a href={PROJECT_SHOWCASE.url} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+            <ExternalLink className="w-5 h-5" strokeWidth={2} />
+            Acessar Study AI
+            <ArrowRight className="w-4 h-4 opacity-50" />
+          </a>
+          <span className="project-cta-note">Crie sua conta gratuitamente e comece sua jornada</span>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function CalculatorSection() {
   const [hoursPerDay, setHoursPerDay] = useState("");
@@ -1814,6 +1912,7 @@ export default function HomePage() {
         <WebDevSection />
         <TrustBarSection />
         <ServicesSection />
+        <ProjectShowcaseSection />
         <CalculatorSection />
         <HowItWorksSection />
         <GuaranteeSection />

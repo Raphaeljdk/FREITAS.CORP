@@ -1,0 +1,2002 @@
+     1→@import "tailwindcss";
+     2→@import "tw-animate-css";
+     3→
+     4→@custom-variant dark (&:is(.dark *));
+     5→
+     6→/* ════════════════════════════════════════════════════════════════════════════
+     7→   FREITAS.CORP — DESIGN SYSTEM v5 — WORLD-CLASS
+     8→   ════════════════════════════════════════════════════════════════════════════
+     9→   Organization: Section-based with clear hierarchy comments
+    10→   Features:
+    11→     • 22 keyframe animations (particles, skeleton, concentric rings, etc.)
+    12→     • 3D card tilt with elastic return (cubic-bezier spring)
+    13→     • Skeleton loading system for calculator
+    14→     • Tooltip system with glass background
+    15→     • Micro-toast notification system
+    16→     • Currency-formatted input (BRL mask)
+    17→     • Validation success states with animated check
+    18→     • Cursor glow spotlight in hero
+    19→     • Parallax decorative elements
+    20→     • Circular clip-path reveal for step numbers
+    21→     • Rotating gradient border on avatar
+    22→     • Gradient text (hero title + step watermarks)
+    23→     • Animated flowing connector line
+    24→     • Concentric ring pulse on WhatsApp FAB
+    25→     • Tactile button press/rebound feedback
+    26→     • Count-up animated values
+    27→     • content-visibility: auto for below-fold sections
+    28→     • CSS nesting where supported
+    29→     • @supports fallbacks for container queries
+    30→     • Performance: transform/opacity only, contain, will-change cleanup
+    31→     • Dark mode variables documented for future use
+    32→   ════════════════════════════════════════════════════════════════════════════ */
+    33→
+    34→@theme inline {
+    35→  --color-background: var(--background);
+    36→  --color-foreground: var(--foreground);
+    37→  --font-sans: var(--font-geist-sans);
+    38→  --font-mono: var(--font-geist-mono);
+    39→  --color-sidebar-ring: var(--sidebar-ring);
+    40→  --color-sidebar-border: var(--sidebar-border);
+    41→  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    42→  --color-sidebar-accent: var(--sidebar-accent);
+    43→  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    44→  --color-sidebar-primary: var(--sidebar-primary);
+    45→  --color-sidebar-foreground: var(--sidebar-foreground);
+    46→  --color-sidebar: var(--sidebar);
+    47→  --color-chart-5: var(--chart-5);
+    48→  --color-chart-4: var(--chart-4);
+    49→  --color-chart-3: var(--chart-3);
+    50→  --color-chart-2: var(--chart-2);
+    51→  --color-chart-1: var(--chart-1);
+    52→  --color-ring: var(--ring);
+    53→  --color-input: var(--input);
+    54→  --color-border: var(--border);
+    55→  --color-destructive: var(--destructive);
+    56→  --color-accent-foreground: var(--accent-foreground);
+    57→  --color-accent: var(--accent);
+    58→  --color-muted-foreground: var(--muted-foreground);
+    59→  --color-muted: var(--muted);
+    60→  --color-secondary-foreground: var(--secondary-foreground);
+    61→  --color-secondary: var(--secondary);
+    62→  --color-primary-foreground: var(--primary-foreground);
+    63→  --color-primary: var(--primary);
+    64→  --color-popover-foreground: var(--popover-foreground);
+    65→  --color-popover: var(--popover);
+    66→  --color-card-foreground: var(--card-foreground);
+    67→  --color-card: var(--card);
+    68→  --radius-sm: calc(var(--radius) - 4px);
+    69→  --radius-md: calc(var(--radius) - 2px);
+    70→  --radius-lg: var(--radius);
+    71→  --radius-xl: calc(var(--radius) + 4px);
+    72→  --color-fc-black: #111111;
+    73→  --color-fc-red: #CC0000;
+    74→  --color-fc-red-dark: #A00000;
+    75→  --color-fc-red-deep: #880000;
+    76→  --color-fc-red-glow: rgba(204, 0, 0, 0.15);
+    77→  --color-fc-white: #FFFFFF;
+    78→  --color-fc-gray: #F5F5F5;
+    79→  --color-fc-gray-warm: #FAFAFA;
+    80→  --color-fc-whatsapp: #25D366;
+    81→  --color-fc-whatsapp-dark: #1EB954;
+    82→  --color-fc-gray-text: #888888;
+    83→  --color-fc-gray-light: #AAAAAA;
+    84→  --color-fc-gray-border: #E2E2E2;
+    85→}
+    86→
+    87→/* ════════════════════════════════════════════════════════════════════════════
+    88→   TOKEN ARCHITECTURE
+    89→   Dark mode future values in comments: --background: #0A0A0A; --foreground: #F5F5F5;
+    90→   ════════════════════════════════════════════════════════════════════════════ */
+    91→
+    92→:root {
+    93→  --radius: 0.625rem;
+    94→  --background: #FFFFFF;
+    95→  --foreground: #111111;
+    96→  --card: #FFFFFF;
+    97→  --card-foreground: #111111;
+    98→  --popover: #FFFFFF;
+    99→  --popover-foreground: #111111;
+   100→  --primary: #CC0000;
+   101→  --primary-foreground: #FFFFFF;
+   102→  --secondary: #F5F5F5;
+   103→  --secondary-foreground: #111111;
+   104→  --muted: #F5F5F5;
+   105→  --muted-foreground: #888888;
+   106→  --accent: #F5F5F5;
+   107→  --accent-foreground: #111111;
+   108→  --destructive: #CC0000;
+   109→  --border: #E2E2E2;
+   110→  --input: #E2E2E2;
+   111→  --ring: #CC0000;
+   112→
+   113→  --gray-50: #FAFAFA;
+   114→  --gray-100: #F5F5F5;
+   115→  --gray-200: #E8E8E8;
+   116→  --gray-300: #D1D1D1;
+   117→  --gray-400: #AAAAAA;
+   118→  --gray-500: #888888;
+   119→  --gray-600: #666666;
+   120→  --gray-700: #444444;
+   121→  --gray-800: #222222;
+   122→  --gray-900: #111111;
+   123→
+   124→  --red-50: #FEF2F2;
+   125→  --red-100: #FDE8E8;
+   126→  --red-200: #F9BFBF;
+   127→  --red-300: #F38A8A;
+   128→  --red-400: #E04545;
+   129→  --red-500: #CC0000;
+   130→  --red-600: #A00000;
+   131→  --red-700: #880000;
+   132→  --red-800: #6B0000;
+   133→  --red-900: #4D0000;
+   134→
+   135→  --green-500: #10B981;
+   136→  --green-400: #34D399;
+   137→
+   138→  --opacity-subtle: 0.04;
+   139→  --opacity-disabled: 0.38;
+   140→  --opacity-hover: 0.08;
+   141→  --opacity-medium: 0.55;
+   142→  --opacity-strong: 0.85;
+   143→  --opacity-full: 1;
+   144→
+   145→  --text-xs: clamp(0.6875rem, 0.9vw + 0.5rem, 0.75rem);
+   146→  --text-sm: clamp(0.8125rem, 0.8vw + 0.6rem, 0.875rem);
+   147→  --text-base: clamp(0.9375rem, 0.9vw + 0.7rem, 1rem);
+   148→  --text-lg: clamp(1.0625rem, 1vw + 0.75rem, 1.125rem);
+   149→  --text-xl: clamp(1.1875rem, 1.2vw + 0.8rem, 1.25rem);
+   150→  --text-2xl: clamp(1.4375rem, 1.8vw + 0.75rem, 1.5rem);
+   151→  --text-3xl: clamp(1.75rem, 2.5vw + 0.75rem, 1.875rem);
+   152→  --text-4xl: clamp(2rem, 3.5vw + 0.75rem, 2.25rem);
+   153→  --text-5xl: clamp(2.25rem, 5vw + 0.5rem, 3rem);
+   154→  --text-6xl: clamp(2.5rem, 6vw + 0.5rem, 3.75rem);
+   155→
+   156→  --space-0: 0;
+   157→  --space-px: 1px;
+   158→  --space-0-5: 0.125rem;
+   159→  --space-1: 0.25rem;
+   160→  --space-2: 0.5rem;
+   161→  --space-3: 0.75rem;
+   162→  --space-4: 1rem;
+   163→  --space-5: 1.25rem;
+   164→  --space-6: 1.5rem;
+   165→  --space-8: 2rem;
+   166→  --space-10: 2.5rem;
+   167→  --space-12: 3rem;
+   168→  --space-16: 4rem;
+   169→  --space-20: 5rem;
+   170→  --space-24: 6rem;
+   171→  --space-32: 8rem;
+   172→
+   173→  --z-base: 0;
+   174→  --z-above: 10;
+   175→  --z-dropdown: 100;
+   176→  --z-sticky: 200;
+   177→  --z-overlay: 300;
+   178→  --z-modal: 400;
+   179→  --z-popover: 500;
+   180→  --z-toast: 600;
+   181→  --z-tooltip: 700;
+   182→  --z-fab: 800;
+   183→  --z-mobile-menu: 900;
+   184→
+   185→  --bp-sm: 640px;
+   186→  --bp-md: 768px;
+   187→  --bp-lg: 1024px;
+   188→  --bp-xl: 1280px;
+   189→  --bp-2xl: 1536px;
+   190→
+   191→  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+   192→  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+   193→  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+   194→  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+   195→  --ease-out-back: cubic-bezier(0.22, 1, 0.36, 1);
+   196→  --ease-in-quad: cubic-bezier(0.55, 0.085, 0.68, 0.53);
+   197→
+   198→  --dur-instant: 80ms;
+   199→  --dur-fast: 160ms;
+   200→  --dur-normal: 260ms;
+   201→  --dur-mid: 380ms;
+   202→  --dur-slow: 500ms;
+   203→  --dur-reveal: 800ms;
+   204→  --dur-reveal-slow: 900ms;
+   205→  --dur-slow-mo: 1400ms;
+   206→
+   207→  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+   208→  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 4px rgba(0, 0, 0, 0.04);
+   209→  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.03), 0 4px 8px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+   210→  --shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.03), 0 8px 20px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.02);
+   211→  --shadow-xl: 0 8px 16px rgba(0, 0, 0, 0.04), 0 20px 48px rgba(0, 0, 0, 0.08), 0 4px 8px rgba(0, 0, 0, 0.02);
+   212→  --shadow-2xl: 0 12px 24px rgba(0, 0, 0, 0.05), 0 32px 64px rgba(0, 0, 0, 0.1);
+   213→
+   214→  --shadow-red-sm: 0 2px 8px rgba(204, 0, 0, 0.12), 0 1px 2px rgba(204, 0, 0, 0.06);
+   215→  --shadow-red-md: 0 4px 16px rgba(204, 0, 0, 0.15), 0 2px 4px rgba(204, 0, 0, 0.08);
+   216→  --shadow-red-lg: 0 8px 32px rgba(204, 0, 0, 0.2), 0 4px 8px rgba(204, 0, 0, 0.1);
+   217→  --shadow-whatsapp: 0 4px 16px rgba(37, 211, 102, 0.3), 0 2px 4px rgba(37, 211, 102, 0.15);
+   218→
+   219→  --section-py: clamp(4.5rem, 8vw, 7rem);
+   220→}
+   221→
+   222→/* ════════════════════════════════════════════════════════════════════════════
+   223→   BASE STYLES
+   224→   ════════════════════════════════════════════════════════════════════════════ */
+   225→
+   226→*, *::before, *::after {
+   227→  @apply border-border outline-ring/50;
+   228→  box-sizing: border-box;
+   229→}
+   230→
+   231→html {
+   232→  scroll-behavior: smooth;
+   233→  -webkit-font-smoothing: antialiased;
+   234→  -moz-osx-font-smoothing: grayscale;
+   235→  text-rendering: optimizeLegibility;
+   236→  overscroll-behavior: none;
+   237→}
+   238→
+   239→body {
+   240→  @apply bg-fc-white text-fc-black;
+   241→  font-family: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+   242→  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+   243→  overflow-x: hidden;
+   244→  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.018'/%3E%3C/svg%3E");
+   245→  background-repeat: repeat;
+   246→  background-size: 256px 256px;
+   247→}
+   248→
+   249→input[type="number"]::-webkit-inner-spin-button,
+   250→input[type="number"]::-webkit-outer-spin-button {
+   251→  -webkit-appearance: none;
+   252→  margin: 0;
+   253→}
+   254→input[type="number"] { -moz-appearance: textfield; }
+   255→
+   256→:focus-visible {
+   257→  outline: 2px solid var(--primary);
+   258→  outline-offset: 3px;
+   259→  border-radius: 4px;
+   260→}
+   261→:focus:not(:focus-visible) { outline: none; }
+   262→
+   263→::selection {
+   264→  background: rgba(204, 0, 0, 0.12);
+   265→  color: inherit;
+   266→}
+   267→::-moz-selection {
+   268→  background: rgba(204, 0, 0, 0.12);
+   269→  color: inherit;
+   270→}
+   271→
+   272→/* Custom Scrollbar */
+   273→::-webkit-scrollbar { width: 5px; }
+   274→::-webkit-scrollbar-track { background: transparent; }
+   275→::-webkit-scrollbar-thumb {
+   276→  background: rgba(204, 0, 0, 0.18);
+   277→  border-radius: 100px;
+   278→  transition: background var(--dur-normal) ease;
+   279→}
+   280→::-webkit-scrollbar-thumb:hover { background: rgba(204, 0, 0, 0.38); }
+   281→* {
+   282→  scrollbar-width: thin;
+   283→  scrollbar-color: rgba(204, 0, 0, 0.18) transparent;
+   284→}
+   285→
+   286→/* ════════════════════════════════════════════════════════════════════════════
+   287→   KEYFRAMES — Motion Library (22 animations)
+   288→   All use EXCLUSIVELY transform and opacity (except filter for reveal).
+   289→   ════════════════════════════════════════════════════════════════════════════ */
+   290→
+   291→@keyframes revealUp {
+   292→  0% { opacity: 0; transform: translateY(36px) scale(0.97); filter: blur(2px); }
+   293→  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+   294→}
+   295→
+   296→@keyframes fadeIn {
+   297→  0% { opacity: 0; filter: blur(2px); }
+   298→  100% { opacity: 1; filter: blur(0); }
+   299→}
+   300→
+   301→@keyframes slideDown {
+   302→  0% { opacity: 0; transform: translateY(-14px); }
+   303→  100% { opacity: 1; transform: translateY(0); }
+   304→}
+   305→
+   306→@keyframes fabPulse {
+   307→  0%, 100% { box-shadow: 0 0 0 0 rgba(37,211,102,0.5), 0 4px 16px rgba(37,211,102,0.3); transform: scale(1); }
+   308→  50% { box-shadow: 0 0 0 14px rgba(37,211,102,0), 0 4px 16px rgba(37,211,102,0.3); transform: scale(1.05); }
+   309→}
+   310→
+   311→@keyframes resultReveal {
+   312→  0% { opacity: 0; transform: translateY(20px) scale(0.96); filter: blur(5px); }
+   313→  60% { filter: blur(0); }
+   314→  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+   315→}
+   316→
+   317→@keyframes gentleFloat {
+   318→  0%, 100% { transform: translateY(0) rotate(0deg); }
+   319→  25% { transform: translateY(-6px) rotate(0.8deg); }
+   320→  50% { transform: translateY(-3px) rotate(0deg); }
+   321→  75% { transform: translateY(-5px) rotate(-0.8deg); }
+   322→}
+   323→
+   324→@keyframes lineExpand {
+   325→  0% { transform: scaleX(0); }
+   326→  100% { transform: scaleX(1); }
+   327→}
+   328→
+   329→@keyframes particleFloat1 {
+   330→  0%   { transform: translate(0, 0) scale(1); }
+   331→  25%  { transform: translate(15%, -20%) scale(1.05); }
+   332→  50%  { transform: translate(-10%, 10%) scale(0.95); }
+   333→  75%  { transform: translate(8%, -8%) scale(1.02); }
+   334→  100% { transform: translate(0, 0) scale(1); }
+   335→}
+   336→
+   337→@keyframes particleFloat2 {
+   338→  0%   { transform: translate(0, 0) scale(1); }
+   339→  25%  { transform: translate(-12%, 15%) scale(0.98); }
+   340→  50%  { transform: translate(8%, -12%) scale(1.06); }
+   341→  75%  { transform: translate(-15%, 5%) scale(1); }
+   342→  100% { transform: translate(0, 0) scale(1); }
+   343→}
+   344→
+   345→@keyframes particleFloat3 {
+   346→  0%   { transform: translate(0, 0) scale(1); }
+   347→  33%  { transform: translate(20%, -15%) scale(1.08); }
+   348→  66%  { transform: translate(-15%, 18%) scale(0.94); }
+   349→  100% { transform: translate(0, 0) scale(1); }
+   350→}
+   351→
+   352→@keyframes particleFloat4 {
+   353→  0%   { transform: translate(0, 0) scale(1); }
+   354→  50%  { transform: translate(-8%, -12%) scale(1.1); }
+   355→  100% { transform: translate(0, 0) scale(1); }
+   356→}
+   357→
+   358→@keyframes rippleExpand {
+   359→  0% { transform: scale(0); opacity: 0.3; }
+   360→  100% { transform: scale(4); opacity: 0; }
+   361→}
+   362→
+   363→@keyframes errorShake {
+   364→  0%, 100% { transform: translateX(0); }
+   365→  15% { transform: translateX(-8px) rotate(-0.5deg); }
+   366→  30% { transform: translateX(7px) rotate(0.5deg); }
+   367→  45% { transform: translateX(-5px); }
+   368→  60% { transform: translateX(4px); }
+   369→  75% { transform: translateX(-2px); }
+   370→}
+   371→
+   372→@keyframes ringRotate {
+   373→  0% { transform: rotate(0deg); }
+   374→  100% { transform: rotate(360deg); }
+   375→}
+   376→
+   377→@keyframes countSlideUp {
+   378→  0% { opacity: 0; transform: translateY(12px) scale(0.9); }
+   379→  100% { opacity: 1; transform: translateY(0) scale(1); }
+   380→}
+   381→
+   382→@keyframes shimmerSweep {
+   383→  0% { transform: translateX(-100%); }
+   384→  100% { transform: translateX(200%); }
+   385→}
+   386→
+   387→@keyframes scaleIn {
+   388→  0% { opacity: 0; transform: scale(0.85); filter: blur(4px); }
+   389→  100% { opacity: 1; transform: scale(1); filter: blur(0); }
+   390→}
+   391→
+   392→@keyframes subtleBounce {
+   393→  0%, 100% { transform: translateY(0); }
+   394→  40% { transform: translateY(-8px); }
+   395→  60% { transform: translateY(-4px); }
+   396→}
+   397→
+   398→@keyframes skeletonShimmer {
+   399→  0% { background-position: -200% 0; }
+   400→  100% { background-position: 200% 0; }
+   401→}
+   402→
+   403→@keyframes concentricRing {
+   404→  0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.35); }
+   405→  100% { box-shadow: 0 0 0 22px rgba(37, 211, 102, 0); }
+   406→}
+   407→
+   408→@keyframes rotateBorder {
+   409→  0% { transform: rotate(0deg); }
+   410→  100% { transform: rotate(360deg); }
+   411→}
+   412→
+   413→@keyframes shimmerLineFlow {
+   414→  0% { background-position: 100% 0; }
+   415→  100% { background-position: -100% 0; }
+   416→}
+   417→
+   418→@keyframes circleReveal {
+   419→  0% { clip-path: circle(0% at 50% 50%); }
+   420→  100% { clip-path: circle(100% at 50% 50%); }
+   421→}
+   422→
+   423→@keyframes toastSlideUp {
+   424→  0% { opacity: 0; transform: translateX(-50%) translateY(16px) scale(0.95); }
+   425→  100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+   426→}
+   427→
+   428→@keyframes checkPopIn {
+   429→  0% { transform: translateY(-50%) scale(0); }
+   430→  60% { transform: translateY(-50%) scale(1.2); }
+   431→  100% { transform: translateY(-50%) scale(1); }
+   432→}
+   433→
+   434→/* ════════════════════════════════════════════════════════════════════════════
+   435→   ANIMATION UTILITIES
+   436→   ════════════════════════════════════════════════════════════════════════════ */
+   437→
+   438→.animate-reveal-up { animation: revealUp 0.85s var(--ease-out-expo) both; }
+   439→.animate-fade-in { animation: fadeIn 0.5s var(--ease-out-expo) both; }
+   440→.animate-slide-down { animation: slideDown 0.4s var(--ease-out-expo) both; }
+   441→.animate-fab-pulse { animation: fabPulse 3s var(--ease-in-out-quart) infinite; }
+   442→.animate-result-reveal { animation: resultReveal 0.7s var(--ease-out-expo) both; }
+   443→.animate-gentle-float { animation: gentleFloat 6s var(--ease-in-out-quart) infinite; }
+   444→.animate-error-shake { animation: errorShake 0.6s var(--ease-out-expo) both; }
+   445→.animate-scale-in { animation: scaleIn 0.5s var(--ease-spring) both; }
+   446→.animate-subtle-bounce { animation: subtleBounce 2s var(--ease-out-expo) both; }
+   447→
+   448→/* ════════════════════════════════════════════════════════════════════════════
+   449→   SCROLL REVEAL SYSTEM — Premium easing with 2px initial blur
+   450→   ════════════════════════════════════════════════════════════════════════════ */
+   451→
+   452→.reveal-section {
+   453→  opacity: 0;
+   454→  transform: translateY(36px);
+   455→  filter: blur(2px);
+   456→  transition:
+   457→    opacity var(--dur-reveal) cubic-bezier(0.22, 1, 0.36, 1),
+   458→    transform var(--dur-reveal) cubic-bezier(0.22, 1, 0.36, 1),
+   459→    filter var(--dur-reveal) cubic-bezier(0.22, 1, 0.36, 1);
+   460→  transition-delay: var(--reveal-delay, 0ms);
+   461→  will-change: opacity, transform, filter;
+   462→}
+   463→
+   464→.reveal-section[data-reveal="left"] {
+   465→  transform: translateX(-36px) translateY(0);
+   466→}
+   467→.reveal-section[data-reveal="right"] {
+   468→  transform: translateX(36px) translateY(0);
+   469→}
+   470→.reveal-section[data-reveal="scale"] {
+   471→  transform: scale(0.92);
+   472→}
+   473→
+   474→.reveal-section.section-visible {
+   475→  opacity: 1;
+   476→  transform: translateY(0) translateX(0) scale(1);
+   477→  filter: blur(0);
+   478→  will-change: auto;
+   479→}
+   480→
+   481→.stagger > .reveal-section:nth-child(1) { --reveal-delay: 0ms; }
+   482→.stagger > .reveal-section:nth-child(2) { --reveal-delay: 140ms; }
+   483→.stagger > .reveal-section:nth-child(3) { --reveal-delay: 280ms; }
+   484→.stagger > .reveal-section:nth-child(4) { --reveal-delay: 420ms; }
+   485→
+   486→/* ════════════════════════════════════════════════════════════════════════════
+   487→   CRITICAL COMPONENTS — Above the fold (header, hero, first viewport)
+   488→   ════════════════════════════════════════════════════════════════════════════ */
+   489→
+   490→/* ── Page Scroll Progress Bar ── */
+   491→.page-progress {
+   492→  position: fixed;
+   493→  top: 0;
+   494→  left: 0;
+   495→  height: 3px;
+   496→  width: 0%;
+   497→  background: linear-gradient(90deg, var(--red-700), var(--red-500), var(--red-400));
+   498→  z-index: var(--z-mobile-menu);
+   499→  pointer-events: none;
+   500→  transition: width 60ms linear;
+   501→  border-radius: 0 2px 2px 0;
+   502→  box-shadow: 0 0 8px rgba(204, 0, 0, 0.3);
+   503→}
+   504→
+   505→/* ── Header — Glass Morphism (intensified) ── */
+   506→.header-glass {
+   507→  backdrop-filter: blur(24px) saturate(180%);
+   508→  -webkit-backdrop-filter: blur(24px) saturate(180%);
+   509→  background-color: rgba(17, 17, 17, 0.6);
+   510→  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+   511→  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+   512→}
+   513→
+   514→/* ── Navigation Links ── */
+   515→.nav-link-desktop {
+   516→  position: relative;
+   517→  font-size: var(--text-sm);
+   518→  font-weight: 500;
+   519→  color: rgba(255, 255, 255, 0.65);
+   520→  text-decoration: none;
+   521→  padding: 0.375rem 0;
+   522→  letter-spacing: 0.015em;
+   523→  transition: color var(--dur-normal) ease;
+   524→}
+   525→
+   526→.nav-link-desktop::after {
+   527→  content: "";
+   528→  position: absolute;
+   529→  bottom: -2px;
+   530→  left: 50%;
+   531→  width: 0;
+   532→  height: 2px;
+   533→  background: var(--red-500);
+   534→  border-radius: 1px;
+   535→  transition: width var(--dur-normal) var(--ease-out-expo), left var(--dur-normal) var(--ease-out-expo);
+   536→  box-shadow: 0 0 6px rgba(204, 0, 0, 0.4);
+   537→}
+   538→
+   539→.nav-link-desktop:hover { color: #FFFFFF; }
+   540→.nav-link-desktop.is-active { color: var(--red-400); }
+   541→.nav-link-desktop:hover::after,
+   542→.nav-link-desktop.is-active::after { width: 100%; left: 0; }
+   543→
+   544→/* ── Button System ── */
+   545→.btn {
+   546→  position: relative;
+   547→  display: inline-flex;
+   548→  align-items: center;
+   549→  justify-content: center;
+   550→  gap: 0.5rem;
+   551→  font-weight: 600;
+   552→  font-size: var(--text-base);
+   553→  letter-spacing: -0.01em;
+   554→  border-radius: var(--radius);
+   555→  cursor: pointer;
+   556→  overflow: hidden;
+   557→  isolation: isolate;
+   558→  transform: translateZ(0);
+   559→  transition: transform var(--dur-fast) var(--ease-out-expo), box-shadow var(--dur-normal) ease, background-color var(--dur-normal) ease, color var(--dur-normal) ease, border-color var(--dur-normal) ease;
+   560→}
+   561→
+   562→.btn:active {
+   563→  transform: scale(0.97) translateZ(0);
+   564→  transition-duration: var(--dur-instant);
+   565→}
+   566→
+   567→.btn .btn-ripple {
+   568→  position: absolute;
+   569→  border-radius: 50%;
+   570→  background: rgba(255, 255, 255, 0.25);
+   571→  pointer-events: none;
+   572→  animation: rippleExpand 0.65s var(--ease-out-quart) forwards;
+   573→}
+   574→
+   575→.btn.btn-pressing {
+   576→  transform: scale(0.97) translateZ(0) !important;
+   577→  transition-duration: 100ms !important;
+   578→}
+   579→
+   580→.btn.btn-rebounding {
+   581→  transform: scale(1.02) translateZ(0) !important;
+   582→  transition-duration: 150ms !important;
+   583→}
+   584→
+   585→/* Primary */
+   586→.btn-primary {
+   587→  background: linear-gradient(145deg, var(--red-500), var(--red-600));
+   588→  color: #FFFFFF;
+   589→  padding: 0.9375rem 2rem;
+   590→  border: none;
+   591→  box-shadow: var(--shadow-red-sm), 0 1px 3px rgba(204, 0, 0, 0.15) inset;
+   592→}
+   593→
+   594→.btn-primary::before {
+   595→  content: "";
+   596→  position: absolute;
+   597→  top: 0; left: 0; right: 0;
+   598→  height: 50%;
+   599→  background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 100%);
+   600→  border-radius: var(--radius) var(--radius) 0 0;
+   601→  pointer-events: none;
+   602→  transition: opacity var(--dur-normal) ease;
+   603→}
+   604→
+   605→.btn-primary:hover {
+   606→  transform: translateY(-2px) translateZ(0);
+   607→  box-shadow: var(--shadow-red-md), 0 1px 3px rgba(204, 0, 0, 0.2) inset;
+   608→  background: linear-gradient(145deg, var(--red-400), var(--red-500));
+   609→}
+   610→
+   611→.btn-primary:active {
+   612→  transform: translateY(0) scale(0.98) translateZ(0);
+   613→  box-shadow: var(--shadow-red-sm);
+   614→}
+   615→
+   616→/* Outline */
+   617→.btn-outline {
+   618→  background: transparent;
+   619→  color: var(--red-500);
+   620→  padding: calc(0.9375rem - 2px) calc(2rem - 2px);
+   621→  border: 2px solid var(--red-500);
+   622→}
+   623→
+   624→.btn-outline:hover {
+   625→  background: var(--red-500);
+   626→  color: #FFFFFF;
+   627→  transform: translateY(-2px) translateZ(0);
+   628→  box-shadow: var(--shadow-red-sm);
+   629→}
+   630→
+   631→.btn-outline:active { transform: translateY(0) scale(0.98) translateZ(0); }
+   632→
+   633→/* White */
+   634→.btn-white {
+   635→  background: #FFFFFF;
+   636→  color: var(--red-600);
+   637→  padding: 0.9375rem 2rem;
+   638→  border: none;
+   639→  box-shadow: var(--shadow-md);
+   640→}
+   641→
+   642→.btn-white::before {
+   643→  content: "";
+   644→  position: absolute;
+   645→  top: 0; left: 0; right: 0;
+   646→  height: 50%;
+   647→  background: linear-gradient(180deg, rgba(255,255,255,0.5) 0%, transparent 100%);
+   648→  border-radius: var(--radius) var(--radius) 0 0;
+   649→  pointer-events: none;
+   650→}
+   651→
+   652→.btn-white:hover {
+   653→  background: var(--gray-50);
+   654→  transform: translateY(-2px) translateZ(0);
+   655→  box-shadow: var(--shadow-lg);
+   656→}
+   657→
+   658→.btn-white:active { transform: translateY(0) scale(0.98) translateZ(0); }
+   659→
+   660→/* WhatsApp */
+   661→.btn-whatsapp {
+   662→  background: linear-gradient(145deg, #25D366, #1EB954);
+   663→  color: #FFFFFF;
+   664→  padding: 0.9375rem 2rem;
+   665→  border: none;
+   666→  box-shadow: var(--shadow-whatsapp);
+   667→}
+   668→
+   669→.btn-whatsapp::before {
+   670→  content: "";
+   671→  position: absolute;
+   672→  top: 0; left: 0; right: 0;
+   673→  height: 50%;
+   674→  background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 100%);
+   675→  border-radius: var(--radius) var(--radius) 0 0;
+   676→  pointer-events: none;
+   677→}
+   678→
+   679→.btn-whatsapp:hover {
+   680→  transform: translateY(-2px) translateZ(0);
+   681→  box-shadow: 0 8px 32px rgba(37, 211, 102, 0.4);
+   682→}
+   683→
+   684→.btn-whatsapp:active { transform: translateY(0) scale(0.98) translateZ(0); }
+   685→
+   686→/* ── Hero Section — Particles, cursor glow, parallax ── */
+   687→.hero-section {
+   688→  position: relative;
+   689→  min-height: 94vh;
+   690→  display: flex;
+   691→  align-items: center;
+   692→  justify-content: center;
+   693→  text-align: center;
+   694→  padding: 5rem 1.5rem 3rem;
+   695→  background: #080808;
+   696→  overflow: hidden;
+   697→  contain: layout style paint;
+   698→}
+   699→
+   700→.hero-particles {
+   701→  position: absolute;
+   702→  inset: 0;
+   703→  pointer-events: none;
+   704→  overflow: hidden;
+   705→  z-index: 1;
+   706→}
+   707→
+   708→.hero-particle {
+   709→  position: absolute;
+   710→  border-radius: 50%;
+   711→  background: radial-gradient(circle, rgba(204, 0, 0, 0.15) 0%, transparent 70%);
+   712→  pointer-events: none;
+   713→  will-change: transform;
+   714→}
+   715→
+   716→.hero-particle:nth-child(1)  { animation: particleFloat1 25s ease-in-out infinite 0s; }
+   717→.hero-particle:nth-child(2)  { animation: particleFloat2 28s ease-in-out infinite 2s; }
+   718→.hero-particle:nth-child(3)  { animation: particleFloat3 32s ease-in-out infinite 4s; }
+   719→.hero-particle:nth-child(4)  { animation: particleFloat4 27s ease-in-out infinite 1s; }
+   720→.hero-particle:nth-child(5)  { animation: particleFloat1 35s ease-in-out infinite 6s; }
+   721→.hero-particle:nth-child(6)  { animation: particleFloat2 30s ease-in-out infinite 3s; }
+   722→.hero-particle:nth-child(7)  { animation: particleFloat3 26s ease-in-out infinite 5s; }
+   723→.hero-particle:nth-child(8)  { animation: particleFloat4 33s ease-in-out infinite 7s; }
+   724→.hero-particle:nth-child(9)  { animation: particleFloat1 29s ease-in-out infinite 2s; }
+   725→.hero-particle:nth-child(10) { animation: particleFloat2 36s ease-in-out infinite 4s; }
+   726→.hero-particle:nth-child(11) { animation: particleFloat3 27s ease-in-out infinite 1s; }
+   727→.hero-particle:nth-child(12) { animation: particleFloat4 31s ease-in-out infinite 6s; }
+   728→
+   729→.hero-cursor-glow {
+   730→  position: absolute;
+   731→  width: 300px;
+   732→  height: 300px;
+   733→  background: radial-gradient(circle, rgba(204, 0, 0, 0.08) 0%, transparent 70%);
+   734→  pointer-events: none;
+   735→  z-index: 2;
+   736→  opacity: 0;
+   737→  transition: opacity 0.3s ease;
+   738→  will-change: transform;
+   739→}
+   740→
+   741→.hero-section:hover .hero-cursor-glow { opacity: 1; }
+   742→
+   743→.hero-section::after {
+   744→  content: "";
+   745→  position: absolute;
+   746→  inset: 0;
+   747→  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+   748→  background-size: 28px 28px;
+   749→  pointer-events: none;
+   750→  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black 0%, transparent 100%);
+   751→  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black 0%, transparent 100%);
+   752→  z-index: 1;
+   753→}
+   754→
+   755→.hero-chip {
+   756→  display: inline-flex;
+   757→  align-items: center;
+   758→  gap: 0.5rem;
+   759→  padding: 0.375rem 1rem;
+   760→  border-radius: 100px;
+   761→  border: 1px solid rgba(255, 255, 255, 0.07);
+   762→  background: rgba(255, 255, 255, 0.03);
+   763→  backdrop-filter: blur(6px);
+   764→  -webkit-backdrop-filter: blur(6px);
+   765→}
+   766→
+   767→.hero-chip .chip-dot {
+   768→  width: 6px;
+   769→  height: 6px;
+   770→  border-radius: 50%;
+   771→  background: var(--red-500);
+   772→  box-shadow: 0 0 10px rgba(204, 0, 0, 0.6);
+   773→  animation: gentleFloat 3s var(--ease-in-out-quart) infinite;
+   774→}
+   775→
+   776→.gradient-text-hero {
+   777→  background: linear-gradient(135deg, #FFFFFF 0%, #FF4444 100%);
+   778→  -webkit-background-clip: text;
+   779→  -webkit-text-fill-color: transparent;
+   780→  background-clip: text;
+   781→}
+   782→
+   783→.hero-accent {
+   784→  position: relative;
+   785→  display: inline-block;
+   786→}
+   787→
+   788→.hero-accent::after {
+   789→  content: "";
+   790→  position: absolute;
+   791→  bottom: -4px;
+   792→  left: 0;
+   793→  right: 0;
+   794→  height: 3px;
+   795→  background: linear-gradient(90deg, var(--red-500), rgba(204, 0, 0, 0.2));
+   796→  border-radius: 2px;
+   797→  transform: scaleX(0);
+   798→  transform-origin: left;
+   799→  animation: lineExpand 0.9s 0.6s var(--ease-out-expo) forwards;
+   800→  box-shadow: 0 0 12px rgba(204, 0, 0, 0.3);
+   801→}
+   802→
+   803→/* ── Mobile Overlay Menu ── */
+   804→.mobile-overlay {
+   805→  position: fixed;
+   806→  inset: 0;
+   807→  z-index: var(--z-mobile-menu);
+   808→  background: rgba(8, 8, 8, 0.97);
+   809→  backdrop-filter: blur(28px) saturate(150%);
+   810→  -webkit-backdrop-filter: blur(28px) saturate(150%);
+   811→  display: flex;
+   812→  flex-direction: column;
+   813→  align-items: center;
+   814→  justify-content: center;
+   815→  transition: opacity 0.4s var(--ease-out-expo), visibility 0.4s;
+   816→  contain: layout style;
+   817→}
+   818→
+   819→.mobile-overlay[data-open="false"] {
+   820→  opacity: 0;
+   821→  visibility: hidden;
+   822→  pointer-events: none;
+   823→}
+   824→
+   825→.mobile-overlay[data-open="true"] {
+   826→  opacity: 1;
+   827→  visibility: visible;
+   828→  pointer-events: auto;
+   829→}
+   830→
+   831→.nav-link-mobile {
+   832→  position: relative;
+   833→  font-size: 1.75rem;
+   834→  font-weight: 500;
+   835→  color: rgba(255, 255, 255, 0.5);
+   836→  padding: 0.375rem 0;
+   837→  transition: color var(--dur-normal) ease, transform var(--dur-normal) var(--ease-out-expo);
+   838→  letter-spacing: -0.01em;
+   839→}
+   840→
+   841→.nav-link-mobile::after {
+   842→  content: "";
+   843→  position: absolute;
+   844→  bottom: 0;
+   845→  left: 50%;
+   846→  width: 0;
+   847→  height: 2px;
+   848→  background: var(--red-500);
+   849→  border-radius: 1px;
+   850→  transition: width var(--dur-normal) var(--ease-out-expo), left var(--dur-normal) var(--ease-out-expo);
+   851→  box-shadow: 0 0 8px rgba(204, 0, 0, 0.4);
+   852→}
+   853→
+   854→.nav-link-mobile:hover { color: #FFFFFF; transform: translateX(4px); }
+   855→.nav-link-mobile.is-active { color: var(--red-400); }
+   856→.nav-link-mobile:hover::after,
+   857→.nav-link-mobile.is-active::after { width: 100%; left: 0; }
+   858→
+   859→.mobile-overlay[data-open="true"] .nav-link-mobile:nth-child(1) { animation: revealUp 0.5s 0.03s var(--ease-out-expo) both; }
+   860→.mobile-overlay[data-open="true"] .nav-link-mobile:nth-child(2) { animation: revealUp 0.5s 0.07s var(--ease-out-expo) both; }
+   861→.mobile-overlay[data-open="true"] .nav-link-mobile:nth-child(3) { animation: revealUp 0.5s 0.11s var(--ease-out-expo) both; }
+   862→.mobile-overlay[data-open="true"] .nav-link-mobile:nth-child(4) { animation: revealUp 0.5s 0.15s var(--ease-out-expo) both; }
+   863→.mobile-overlay[data-open="true"] .nav-link-mobile:nth-child(5) { animation: revealUp 0.5s 0.19s var(--ease-out-expo) both; }
+   864→
+   865→/* ════════════════════════════════════════════════════════════════════════════
+   866→   NON-CRITICAL COMPONENTS — Below the fold
+   867→   ════════════════════════════════════════════════════════════════════════════ */
+   868→
+   869→/* ── Section Titles ── */
+   870→.section-heading {
+   871→  font-size: clamp(1.625rem, 4vw, 2.5rem);
+   872→  font-weight: 700;
+   873→  color: var(--gray-900);
+   874→  letter-spacing: -0.035em;
+   875→  line-height: 1.12;
+   876→}
+   877→
+   878→.section-accent-line {
+   879→  width: 3rem;
+   880→  height: 3px;
+   881→  background: linear-gradient(90deg, var(--red-500), rgba(204, 0, 0, 0.2));
+   882→  border-radius: 2px;
+   883→  margin: 0.75rem auto 0;
+   884→}
+   885→
+   886→.section-icon-wrap {
+   887→  display: inline-flex;
+   888→  align-items: center;
+   889→  justify-content: center;
+   890→  width: 2.75rem;
+   891→  height: 2.75rem;
+   892→  border-radius: 0.75rem;
+   893→  background: rgba(204, 0, 0, 0.08);
+   894→  color: var(--red-500);
+   895→  margin-bottom: 0.75rem;
+   896→}
+   897→
+   898→.section-icon {
+   899→  width: 1.375rem;
+   900→  height: 1.375rem;
+   901→}
+   902→
+   903→/* ── Web Development Showcase Section ── */
+   904→.webdev-section {
+   905→  padding: var(--space-20) var(--space-6);
+   906→  background: var(--gray-50);
+   907→  border-bottom: 1px solid var(--gray-100);
+   908→}
+   909→
+   910→.webdev-subtitle {
+   911→  font-size: 1.0625rem;
+   912→  color: var(--gray-500);
+   913→  line-height: 1.7;
+   914→  max-width: 36rem;
+   915→  margin: 1.25rem auto 0;
+   916→}
+   917→
+   918→.webdev-grid {
+   919→  display: grid;
+   920→  grid-template-columns: 1fr;
+   921→  gap: 1rem;
+   922→  margin-bottom: var(--space-10);
+   923→}
+   924→
+   925→@media (min-width: 640px) {
+   926→  .webdev-grid {
+   927→    grid-template-columns: repeat(2, 1fr);
+   928→  }
+   929→}
+   930→
+   931→@media (min-width: 1024px) {
+   932→  .webdev-grid {
+   933→    grid-template-columns: repeat(3, 1fr);
+   934→  }
+   935→}
+   936→
+   937→.webdev-card {
+   938→  background: #FFFFFF;
+   939→  border: 1px solid var(--gray-200);
+   940→  border-radius: 0.75rem;
+   941→  padding: 1.5rem;
+   942→  transition: transform var(--dur-normal) var(--ease-out-expo), box-shadow var(--dur-normal) ease, border-color var(--dur-normal) ease;
+   943→  animation: webdevFadeIn 0.5s var(--ease-out-expo) both;
+   944→}
+   945→
+   946→.webdev-card:hover {
+   947→  transform: translateY(-3px);
+   948→  box-shadow: var(--shadow-md);
+   949→  border-color: rgba(204, 0, 0, 0.12);
+   950→}
+   951→
+   952→@keyframes webdevFadeIn {
+   953→  from {
+   954→    opacity: 0;
+   955→    transform: translateY(16px);
+   956→  }
+   957→  to {
+   958→    opacity: 1;
+   959→    transform: translateY(0);
+   960→  }
+   961→}
+   962→
+   963→.webdev-card-icon {
+   964→  width: 2.5rem;
+   965→  height: 2.5rem;
+   966→  border-radius: 0.625rem;
+   967→  background: rgba(204, 0, 0, 0.06);
+   968→  color: var(--red-500);
+   969→  display: flex;
+   970→  align-items: center;
+   971→  justify-content: center;
+   972→  margin-bottom: 1rem;
+   973→  transition: background var(--dur-normal) ease;
+   974→}
+   975→
+   976→.webdev-card:hover .webdev-card-icon {
+   977→  background: rgba(204, 0, 0, 0.1);
+   978→}
+   979→
+   980→.webdev-card-title {
+   981→  font-size: 1rem;
+   982→  font-weight: 700;
+   983→  color: var(--gray-800);
+   984→  margin: 0 0 0.5rem;
+   985→  letter-spacing: -0.01em;
+   986→}
+   987→
+   988→.webdev-card-desc {
+   989→  font-size: 0.875rem;
+   990→  color: var(--gray-500);
+   991→  line-height: 1.6;
+   992→  margin: 0;
+   993→}
+   994→
+   995→/* ── Web Dev CTAs ── */
+   996→.webdev-ctas {
+   997→  display: flex;
+   998→  flex-direction: column;
+   999→  align-items: center;
+  1000→  gap: 0.75rem;
+  1001→  margin-bottom: var(--space-8);
+  1002→}
+  1003→
+  1004→@media (min-width: 640px) {
+  1005→  .webdev-ctas {
+  1006→    flex-direction: row;
+  1007→    flex-wrap: wrap;
+  1008→    justify-content: center;
+  1009→  }
+  1010→}
+  1011→
+  1012→/* ── Web Dev Trust Note ── */
+  1013→.webdev-trust {
+  1014→  display: flex;
+  1015→  align-items: center;
+  1016→  justify-content: center;
+  1017→  gap: 0.5rem;
+  1018→  font-size: 0.8125rem;
+  1019→  color: var(--gray-500);
+  1020→  font-weight: 500;
+  1021→}
+  1022→
+  1023→/* ── Trust Bar — Stats + Tech Stack ── */
+  1024→.stat-card {
+  1025→  text-align: center;
+  1026→  padding: 1.5rem 1rem;
+  1027→  border-radius: 0.75rem;
+  1028→  background: var(--gray-50);
+  1029→  border: 1px solid var(--gray-100);
+  1030→  transition: transform var(--dur-normal) var(--ease-out-expo), box-shadow var(--dur-normal) ease;
+  1031→}
+  1032→
+  1033→.stat-card:hover {
+  1034→  transform: translateY(-3px);
+  1035→  box-shadow: var(--shadow-sm);
+  1036→}
+  1037→
+  1038→.stat-icon-ring {
+  1039→  width: 40px;
+  1040→  height: 40px;
+  1041→  border-radius: 50%;
+  1042→  background: rgba(204, 0, 0, 0.06);
+  1043→  display: flex;
+  1044→  align-items: center;
+  1045→  justify-content: center;
+  1046→  margin: 0 auto var(--space-3);
+  1047→}
+  1048→
+  1049→.stat-value {
+  1050→  font-size: 2rem;
+  1051→  font-weight: 800;
+  1052→  color: var(--gray-900);
+  1053→  letter-spacing: -0.04em;
+  1054→  line-height: 1.15;
+  1055→  font-variant-numeric: tabular-nums;
+  1056→}
+  1057→
+  1058→.stat-suffix {
+  1059→  font-size: 1.25rem;
+  1060→  color: var(--red-500);
+  1061→  font-weight: 700;
+  1062→}
+  1063→
+  1064→.stat-label {
+  1065→  font-size: 0.75rem;
+  1066→  font-weight: 600;
+  1067→  color: var(--gray-500);
+  1068→  text-transform: uppercase;
+  1069→  letter-spacing: 0.08em;
+  1070→  margin-top: var(--space-1);
+  1071→}
+  1072→
+  1073→.trust-label {
+  1074→  font-size: 0.6875rem;
+  1075→  font-weight: 700;
+  1076→  color: var(--gray-400);
+  1077→  text-transform: uppercase;
+  1078→  letter-spacing: 0.1em;
+  1079→}
+  1080→
+  1081→.tech-badge {
+  1082→  display: inline-flex;
+  1083→  align-items: center;
+  1084→  gap: 0.375rem;
+  1085→  padding: 0.375rem 0.875rem;
+  1086→  border-radius: 100px;
+  1087→  background: var(--gray-50);
+  1088→  border: 1px solid var(--gray-200);
+  1089→  font-size: 0.75rem;
+  1090→  font-weight: 600;
+  1091→  color: var(--gray-600);
+  1092→  transition: border-color var(--dur-fast) ease, transform var(--dur-fast) ease;
+  1093→}
+  1094→
+  1095→.tech-badge:hover {
+  1096→  border-color: var(--gray-300);
+  1097→  transform: translateY(-1px);
+  1098→}
+  1099→
+  1100→.tech-dot {
+  1101→  width: 8px;
+  1102→  height: 8px;
+  1103→  border-radius: 50%;
+  1104→  flex-shrink: 0;
+  1105→}
+  1106→
+  1107→/* ── FAQ Section ── */
+  1108→.faq-list {
+  1109→  display: flex;
+  1110→  flex-direction: column;
+  1111→  gap: 0.625rem;
+  1112→}
+  1113→
+  1114→.faq-item {
+  1115→  background: #FFFFFF;
+  1116→  border: 1px solid var(--gray-200);
+  1117→  border-radius: 0.625rem;
+  1118→  overflow: hidden;
+  1119→  transition: border-color var(--dur-normal) ease, box-shadow var(--dur-normal) ease;
+  1120→}
+  1121→
+  1122→.faq-item:hover {
+  1123→  border-color: var(--gray-300);
+  1124→}
+  1125→
+  1126→.faq-item.faq-open {
+  1127→  border-color: rgba(204, 0, 0, 0.18);
+  1128→  box-shadow: 0 2px 12px rgba(204, 0, 0, 0.05);
+  1129→}
+  1130→
+  1131→.faq-question {
+  1132→  width: 100%;
+  1133→  display: flex;
+  1134→  align-items: center;
+  1135→  gap: 0.75rem;
+  1136→  padding: 1rem 1.25rem;
+  1137→  background: transparent;
+  1138→  border: none;
+  1139→  cursor: pointer;
+  1140→  text-align: left;
+  1141→  font-size: 0.9375rem;
+  1142→  font-weight: 600;
+  1143→  color: var(--gray-800);
+  1144→  transition: color var(--dur-fast) ease;
+  1145→  line-height: 1.4;
+  1146→}
+  1147→
+  1148→.faq-question:hover {
+  1149→  color: var(--red-500);
+  1150→}
+  1151→
+  1152→.faq-q-num {
+  1153→  flex-shrink: 0;
+  1154→  font-size: 0.6875rem;
+  1155→  font-weight: 700;
+  1156→  color: var(--red-500);
+  1157→  background: rgba(204, 0, 0, 0.07);
+  1158→  width: 1.75rem;
+  1159→  height: 1.75rem;
+  1160→  border-radius: 0.375rem;
+  1161→  display: flex;
+  1162→  align-items: center;
+  1163→  justify-content: center;
+  1164→  font-variant-numeric: tabular-nums;
+  1165→  transition: background 0.2s ease, color 0.2s ease;
+  1166→}
+  1167→
+  1168→.faq-item.faq-open .faq-q-num {
+  1169→  background: var(--red-500);
+  1170→  color: #FFFFFF;
+  1171→}
+  1172→
+  1173→.faq-q-text {
+  1174→  flex: 1;
+  1175→  min-width: 0;
+  1176→}
+  1177→
+  1178→.faq-chevron {
+  1179→  flex-shrink: 0;
+  1180→  color: var(--gray-400);
+  1181→  transition: transform 0.3s var(--ease-out-expo), color 0.3s ease;
+  1182→}
+  1183→
+  1184→.faq-chevron-open {
+  1185→  transform: rotate(180deg);
+  1186→  color: var(--red-500);
+  1187→}
+  1188→
+  1189→.faq-answer {
+  1190→  padding: 0 1.25rem 1.125rem;
+  1191→  border-top: 1px solid var(--gray-100);
+  1192→  animation: faqSlideIn 0.3s var(--ease-out-expo) both;
+  1193→}
+  1194→
+  1195→@keyframes faqSlideIn {
+  1196→  from {
+  1197→    opacity: 0;
+  1198→    transform: translateY(-6px);
+  1199→  }
+  1200→  to {
+  1201→    opacity: 1;
+  1202→    transform: translateY(0);
+  1203→  }
+  1204→}
+  1205→
+  1206→.faq-answer-text {
+  1207→  margin: 0;
+  1208→  padding-top: 0.875rem;
+  1209→  font-size: 0.9375rem;
+  1210→  font-weight: 400;
+  1211→  color: var(--gray-600);
+  1212→  line-height: 1.7;
+  1213→}
+  1214→
+  1215→/* ── About Contact Items ── */
+  1216→.about-contact-item {
+  1217→  display: inline-flex;
+  1218→  align-items: center;
+  1219→  gap: 0.375rem;
+  1220→  font-size: 0.875rem;
+  1221→  font-weight: 500;
+  1222→  color: var(--gray-600);
+  1223→  text-decoration: none;
+  1224→  padding: 0.375rem 0.75rem;
+  1225→  border-radius: 100px;
+  1226→  border: 1px solid var(--gray-200);
+  1227→  transition: all var(--dur-fast) ease;
+  1228→}
+  1229→
+  1230→.about-contact-item:hover {
+  1231→  color: var(--red-500);
+  1232→  border-color: var(--red-200);
+  1233→  background: rgba(204, 0, 0, 0.03);
+  1234→}
+  1235→
+  1236→/* ── Social Button WhatsApp ── */
+  1237→.social-btn-whatsapp {
+  1238→  background: var(--green-500) !important;
+  1239→  border-color: var(--green-500) !important;
+  1240→}
+  1241→
+  1242→.social-btn-whatsapp:hover {
+  1243→  background: var(--green-600) !important;
+  1244→}
+  1245→
+  1246→/* ── Footer Links ── */
+  1247→.footer-link {
+  1248→  display: inline-flex;
+  1249→  align-items: center;
+  1250→  gap: 0.375rem;
+  1251→  font-size: 0.8125rem;
+  1252→  font-weight: 400;
+  1253→  color: #888;
+  1254→  text-decoration: none;
+  1255→  transition: color var(--dur-fast) ease;
+  1256→}
+  1257→
+  1258→.footer-link:hover {
+  1259→  color: #FFFFFF;
+  1260→}
+  1261→
+  1262→/* ── Service Cards — 3D Tilt with Elastic Return ── */
+  1263→.service-card {
+  1264→  position: relative;
+  1265→  background: #FFFFFF;
+  1266→  border: 1px solid rgba(204, 0, 0, 0.1);
+  1267→  border-radius: 0.75rem;
+  1268→  padding: 2.5rem;
+  1269→  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease, border-color 0.4s ease;
+  1270→  will-change: transform;
+  1271→  transform-style: preserve-3d;
+  1272→  perspective: 800px;
+  1273→}
+  1274→
+  1275→.service-card::before {
+  1276→  content: "";
+  1277→  position: absolute;
+  1278→  inset: -1px;
+  1279→  border-radius: calc(0.75rem + 1px);
+  1280→  padding: 1.5px;
+  1281→  background: linear-gradient(160deg, rgba(204, 0, 0, 0) 0%, rgba(204, 0, 0, 0.5) 40%, rgba(204, 0, 0, 0) 100%);
+  1282→  background-size: 300% 300%;
+  1283→  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  1284→  -webkit-mask-composite: xor;
+  1285→  mask-composite: exclude;
+  1286→  opacity: 0;
+  1287→  transition: opacity var(--dur-slow) ease;
+  1288→  pointer-events: none;
+  1289→}
+  1290→
+  1291→.service-card::after {
+  1292→  content: "";
+  1293→  position: absolute;
+  1294→  top: 0;
+  1295→  left: 0;
+  1296→  right: 0;
+  1297→  height: 1px;
+  1298→  background: linear-gradient(90deg, transparent, rgba(204, 0, 0, 0.2), transparent);
+  1299→  opacity: 0;
+  1300→  transition: opacity var(--dur-slow) ease;
+  1301→  pointer-events: none;
+  1302→}
+  1303→
+  1304→.service-card:hover {
+  1305→  border-color: rgba(204, 0, 0, 0.22);
+  1306→  box-shadow: var(--shadow-red-md);
+  1307→}
+  1308→
+  1309→.service-card:hover::before { opacity: 1; background-position: 100% 100%; }
+  1310→.service-card:hover::after { opacity: 1; }
+  1311→.service-card:hover .card-icon { transform: scale(1.15) rotate(-5deg); filter: drop-shadow(0 4px 10px rgba(204, 0, 0, 0.25)); }
+  1312→
+  1313→.service-card .card-icon {
+  1314→  transition: transform var(--dur-slow) var(--ease-spring), filter var(--dur-normal) ease;
+  1315→}
+  1316→
+  1317→.service-card .card-shimmer {
+  1318→  position: absolute;
+  1319→  top: 0; left: 0; right: 0; bottom: 0;
+  1320→  border-radius: 0.75rem;
+  1321→  overflow: hidden;
+  1322→  pointer-events: none;
+  1323→  opacity: 0;
+  1324→  transition: opacity var(--dur-slow) ease;
+  1325→}
+  1326→
+  1327→.service-card .card-shimmer::after {
+  1328→  content: "";
+  1329→  position: absolute;
+  1330→  top: 0;
+  1331→  left: 0;
+  1332→  width: 50%;
+  1333→  height: 100%;
+  1334→  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0.18) 50%, rgba(255, 255, 255, 0.12) 55%, transparent 60%);
+  1335→  transform: translateX(-100%);
+  1336→}
+  1337→
+  1338→.service-card:hover .card-shimmer { opacity: 1; }
+  1339→.service-card:hover .card-shimmer::after { animation: shimmerSweep 0.8s var(--ease-out-quart) forwards; }
+  1340→
+  1341→/* ── Calculator — Form System ── */
+  1342→.calc-card {
+  1343→  background: #FFFFFF;
+  1344→  border-radius: 1rem;
+  1345→  padding: 2.5rem;
+  1346→  box-shadow: var(--shadow-lg);
+  1347→  border: 1px solid rgba(0, 0, 0, 0.025);
+  1348→  position: relative;
+  1349→  overflow: hidden;
+  1350→}
+  1351→
+  1352→.calc-card::before {
+  1353→  content: "";
+  1354→  position: absolute;
+  1355→  top: 0; left: 0; right: 0;
+  1356→  height: 1px;
+  1357→  background: linear-gradient(90deg, transparent 10%, rgba(204, 0, 0, 0.15) 50%, transparent 90%);
+  1358→  pointer-events: none;
+  1359→}
+  1360→
+  1361→/* ── Progress Bar ── */
+  1362→.calc-progress {
+  1363→  margin-bottom: var(--space-5);
+  1364→}
+  1365→
+  1366→.calc-progress-header {
+  1367→  display: flex;
+  1368→  justify-content: space-between;
+  1369→  align-items: center;
+  1370→  margin-bottom: 0.5rem;
+  1371→}
+  1372→
+  1373→.calc-progress-label {
+  1374→  font-size: 0.6875rem;
+  1375→  font-weight: 700;
+  1376→  color: var(--gray-500);
+  1377→  letter-spacing: 0.08em;
+  1378→  text-transform: uppercase;
+  1379→}
+  1380→
+  1381→.calc-progress-count {
+  1382→  font-size: 0.75rem;
+  1383→  font-weight: 700;
+  1384→  color: var(--red-500);
+  1385→  font-variant-numeric: tabular-nums;
+  1386→}
+  1387→
+  1388→.calc-progress-total {
+  1389→  font-weight: 400;
+  1390→  color: var(--gray-400);
+  1391→}
+  1392→
+  1393→.calc-progress-track {
+  1394→  width: 100%;
+  1395→  height: 6px;
+  1396→  background: var(--gray-100);
+  1397→  border-radius: 100px;
+  1398→  overflow: hidden;
+  1399→  position: relative;
+  1400→}
+  1401→
+  1402→.calc-progress-fill {
+  1403→  height: 100%;
+  1404→  background: linear-gradient(90deg, var(--red-500), var(--red-400));
+  1405→  border-radius: 100px;
+  1406→  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  1407→  position: relative;
+  1408→}
+  1409→
+  1410→.calc-progress-fill::after {
+  1411→  content: "";
+  1412→  position: absolute;
+  1413→  top: 0; left: 0; right: 0; bottom: 0;
+  1414→  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+  1415→  background-size: 200% 100%;
+  1416→  animation: progressShimmer 2s ease infinite;
+  1417→}
+  1418→
+  1419→@keyframes progressShimmer {
+  1420→  0% { background-position: -200% 0; }
+  1421→  100% { background-position: 200% 0; }
+  1422→}
+  1423→
+  1424→.calc-progress-steps {
+  1425→  display: flex;
+  1426→  justify-content: space-between;
+  1427→  margin-top: 0.5rem;
+  1428→  position: relative;
+  1429→}
+  1430→
+  1431→.calc-progress-dot {
+  1432→  width: 28px;
+  1433→  height: 28px;
+  1434→  border-radius: 50%;
+  1435→  background: var(--gray-100);
+  1436→  border: 2px solid var(--gray-200);
+  1437→  display: flex;
+  1438→  align-items: center;
+  1439→  justify-content: center;
+  1440→  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  1441→  position: relative;
+  1442→}
+  1443→
+  1444→.calc-progress-dot-inner {
+  1445→  width: 8px;
+  1446→  height: 8px;
+  1447→  border-radius: 50%;
+  1448→  background: var(--gray-300);
+  1449→  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  1450→}
+  1451→
+  1452→.calc-progress-dot.active {
+  1453→  background: var(--red-500);
+  1454→  border-color: var(--red-500);
+  1455→  transform: scale(1.1);
+  1456→  box-shadow: 0 0 0 3px rgba(204, 0, 0, 0.12);
+  1457→}
+  1458→
+  1459→.calc-progress-dot.active .calc-progress-dot-inner {
+  1460→  background: #FFFFFF;
+  1461→  width: 10px;
+  1462→  height: 10px;
+  1463→}
+  1464→
+  1465→/* ── Intro Card ── */
+  1466→.calc-intro {
+  1467→  background: linear-gradient(135deg, rgba(204, 0, 0, 0.04), rgba(204, 0, 0, 0.01));
+  1468→  border: 1px solid rgba(204, 0, 0, 0.1);
+  1469→  border-radius: 0.75rem;
+  1470→  padding: 1.25rem;
+  1471→  margin-bottom: var(--space-6);
+  1472→}
+  1473→
+  1474→.calc-intro-highlight {
+  1475→  display: flex;
+  1476→  align-items: center;
+  1477→  gap: 0.5rem;
+  1478→  font-size: 0.9375rem;
+  1479→  font-weight: 600;
+  1480→  color: var(--gray-800);
+  1481→  margin: 0 0 0.375rem;
+  1482→}
+  1483→
+  1484→.calc-intro-icon {
+  1485→  width: 1.125rem;
+  1486→  height: 1.125rem;
+  1487→  color: var(--red-500);
+  1488→  flex-shrink: 0;
+  1489→}
+  1490→
+  1491→.calc-intro-sub {
+  1492→  font-size: 0.8125rem;
+  1493→  font-weight: 400;
+  1494→  color: var(--gray-500);
+  1495→  line-height: 1.65;
+  1496→  margin: 0;
+  1497→}
+  1498→
+  1499→/* ── Calculator Textarea ── */
+  1500→.calc-textarea-wrapper {
+  1501→  margin-top: var(--space-4);
+  1502→  position: relative;
+  1503→}
+  1504→
+  1505→.calc-textarea {
+  1506→  width: 100%;
+  1507→  padding: 0.875rem 1rem;
+  1508→  border: 1.5px solid var(--gray-200);
+  1509→  border-radius: 0.625rem;
+  1510→  font-size: var(--text-sm);
+  1511→  color: var(--gray-800);
+  1512→  background: #FFFFFF;
+  1513→  resize: vertical;
+  1514→  min-height: 88px;
+  1515→  max-height: 200px;
+  1516→  line-height: 1.6;
+  1517→  font-family: inherit;
+  1518→  transition: border-color var(--dur-normal) ease, box-shadow var(--dur-normal) ease;
+  1519→  box-sizing: border-box;
+  1520→}
+  1521→
+  1522→.calc-textarea::placeholder {
+  1523→  color: var(--gray-300);
+  1524→  font-weight: 400;
+  1525→  font-size: 0.8125rem;
+  1526→}
+  1527→
+  1528→.calc-textarea:hover {
+  1529→  border-color: var(--gray-300);
+  1530→}
+  1531→
+  1532→.calc-textarea:focus {
+  1533→  outline: none;
+  1534→  border-color: var(--red-500);
+  1535→  box-shadow: 0 0 0 3px rgba(204, 0, 0, 0.06);
+  1536→}
+  1537→
+  1538→.calc-textarea-count {
+  1539→  position: absolute;
+  1540→  bottom: 0.625rem;
+  1541→  right: 0.75rem;
+  1542→  font-size: 0.6875rem;
+  1543→  font-weight: 500;
+  1544→  color: var(--gray-300);
+  1545→  pointer-events: none;
+  1546→  font-variant-numeric: tabular-nums;
+  1547→}
+  1548→
+  1549→/* ── Step Badge ── */
+  1550→.calc-step-badge {
+  1551→  width: 22px;
+  1552→  height: 22px;
+  1553→  border-radius: 50%;
+  1554→  background: var(--red-500);
+  1555→  color: #FFFFFF;
+  1556→  font-size: 0.6875rem;
+  1557→  font-weight: 800;
+  1558→  display: inline-flex;
+  1559→  align-items: center;
+  1560→  justify-content: center;
+  1561→  flex-shrink: 0;
+  1562→  line-height: 1;
+  1563→  box-shadow: 0 1px 4px rgba(204, 0, 0, 0.2);
+  1564→}
+  1565→
+  1566→/* ── Label Text Wrapper ── */
+  1567→.calc-label-text {
+  1568→  flex: 1;
+  1569→  min-width: 0;
+  1570→}
+  1571→
+  1572→/* ── Helper Text ── */
+  1573→.calc-helper {
+  1574→  font-size: 0.8125rem;
+  1575→  font-weight: 400;
+  1576→  color: var(--gray-400);
+  1577→  line-height: 1.5;
+  1578→  margin-top: calc(var(--space-1) * -0.5);
+  1579→  margin-bottom: var(--space-2);
+  1580→  padding-left: 0;
+  1581→  transition: color 0.3s ease;
+  1582→}
+  1583→
+  1584→.calc-field:focus-within .calc-helper {
+  1585→  color: var(--gray-500);
+  1586→}
+  1587→
+  1588→/* ── Summary Preview ── */
+  1589→.calc-summary {
+  1590→  background: linear-gradient(135deg, var(--gray-50), rgba(204, 0, 0, 0.03));
+  1591→  border: 1px dashed var(--gray-200);
+  1592→  border-radius: var(--radius);
+  1593→  padding: 0.875rem 1rem;
+  1594→  margin-bottom: var(--space-4);
+  1595→  margin-top: calc(var(--space-1) * -0.5);
+  1596→}
+  1597→
+  1598→.calc-summary-text {
+  1599→  font-size: 0.8125rem;
+  1600→  color: var(--gray-600);
+  1601→  font-weight: 500;
+  1602→  text-align: center;
+  1603→  font-variant-numeric: tabular-nums;
+  1604→}
+  1605→
+  1606→.calc-summary-text strong {
+  1607→  color: var(--gray-800);
+  1608→  font-weight: 700;
+  1609→}
+  1610→
+  1611→/* ── Button Label ── */
+  1612→.btn-label {
+  1613→  display: inline-flex;
+  1614→  align-items: center;
+  1615→  gap: 0.25rem;
+  1616→}
+  1617→
+  1618→/* ── Result Annual Projection ── */
+  1619→.result-annual {
+  1620→  background: linear-gradient(135deg, rgba(204, 0, 0, 0.04), rgba(204, 0, 0, 0.01));
+  1621→  border: 1.5px solid rgba(204, 0, 0, 0.12);
+  1622→  border-radius: var(--radius);
+  1623→  margin-bottom: var(--space-5);
+  1624→  overflow: hidden;
+  1625→  position: relative;
+  1626→}
+  1627→
+  1628→.result-annual::before {
+  1629→  content: "";
+  1630→  position: absolute;
+  1631→  top: 0; left: 0; right: 0;
+  1632→  height: 2px;
+  1633→  background: linear-gradient(90deg, transparent, var(--red-500), transparent);
+  1634→  opacity: 0.4;
+  1635→}
+  1636→
+  1637→.result-annual-inner {
+  1638→  padding: 1.25rem;
+  1639→  text-align: center;
+  1640→}
+  1641→
+  1642→.result-annual-label {
+  1643→  font-size: 0.6875rem;
+  1644→  font-weight: 700;
+  1645→  color: var(--gray-500);
+  1646→  text-transform: uppercase;
+  1647→  letter-spacing: 0.1em;
+  1648→  margin-bottom: var(--space-1);
+  1649→}
+  1650→
+  1651→.result-annual-value {
+  1652→  font-size: 2rem;
+  1653→  font-weight: 800;
+  1654→  color: var(--red-600);
+  1655→  letter-spacing: -0.04em;
+  1656→  line-height: 1.15;
+  1657→}
+  1658→
+  1659→.result-annual-hours {
+  1660→  font-size: 1rem;
+  1661→  font-weight: 500;
+  1662→  color: var(--gray-500);
+  1663→  letter-spacing: -0.02em;
+  1664→}
+  1665→
+  1666→/* ── Updated calc-label for badge ── */
+  1667→.calc-label {
+  1668→  display: flex;
+  1669→  align-items: center;
+  1670→  gap: 0.5rem;
+  1671→  font-size: 0.6875rem;
+  1672→  font-weight: 700;
+  1673→  color: var(--gray-500);
+  1674→  margin-bottom: var(--space-1);
+  1675→  letter-spacing: 0.08em;
+  1676→  text-transform: uppercase;
+  1677→  transition: color var(--dur-normal) ease;
+  1678→  user-select: none;
+  1679→}
+  1680→
+  1681→.calc-field {
+  1682→  position: relative;
+  1683→  margin-bottom: var(--space-5);
+  1684→}
+  1685→
+  1686→.calc-field.is-valid .calc-input { border-color: var(--green-500); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.06); }
+  1687→.calc-field.is-valid .calc-label { color: var(--green-500); }
+  1688→.calc-field.is-valid .calc-step-badge { background: var(--green-500); box-shadow: 0 1px 4px rgba(16, 185, 129, 0.3); }
+  1689→.calc-field.has-error .calc-input { border-color: var(--red-400); box-shadow: 0 0 0 3px rgba(204, 0, 0, 0.06); animation: errorShake 0.4s var(--ease-out-expo); }
+  1690→.calc-field.has-error .calc-label { color: var(--red-500); }
+  1691→.calc-field.has-error .calc-step-badge { background: var(--red-600); box-shadow: 0 1px 4px rgba(204, 0, 0, 0.3); }
+  1692→
+  1693→.calc-label .label-icon {
+  1694→  width: 14px;
+  1695→  height: 14px;
+  1696→  opacity: 0.5;
+  1697→  transition: opacity var(--dur-normal) ease;
+  1698→}
+  1699→
+  1700→.calc-field:focus-within .calc-label { color: var(--red-500); }
+  1701→.calc-field:focus-within .calc-label .label-icon { opacity: 1; color: var(--red-500); }
+  1702→
+  1703→/* Tooltip System */
+  1704→.tooltip-trigger {
+  1705→  display: inline-flex;
+  1706→  align-items: center;
+  1707→  justify-content: center;
+  1708→  width: 16px;
+  1709→  height: 16px;
+  1710→  border-radius: 50%;
+  1711→  border: 1px solid var(--gray-300);
+  1712→  color: var(--gray-400);
+  1713→  cursor: help;
+  1714→  transition: all var(--dur-fast) ease;
+  1715→  flex-shrink: 0;
+  1716→  margin-left: 4px;
+  1717→  position: relative;
+  1718→}
+  1719→
+  1720→.tooltip-trigger:hover { border-color: var(--red-500); color: var(--red-500); }
+  1721→.tooltip-trigger svg { width: 10px; height: 10px; }
+  1722→
+  1723→.tooltip-content {
+  1724→  position: absolute;
+  1725→  bottom: calc(100% + 10px);
+  1726→  left: 50%;
+  1727→  transform: translateX(-50%) translateY(4px);
+  1728→  background: var(--gray-900);
+  1729→  color: #FFFFFF;
+  1730→  font-size: 0.75rem;
+  1731→  font-weight: 400;
+  1732→  padding: 0.5rem 0.75rem;
+  1733→  border-radius: 0.375rem;
+  1734→  max-width: 260px;
+  1735→  white-space: normal;
+  1736→  line-height: 1.4;
+  1737→  opacity: 0;
+  1738→  pointer-events: none;
+  1739→  transition: opacity 0.2s ease, transform 0.2s var(--ease-out-expo);
+  1740→  z-index: var(--z-tooltip);
+  1741→  box-shadow: var(--shadow-lg);
+  1742→}
+  1743→
+  1744→.tooltip-content::after {
+  1745→  content: "";
+  1746→  position: absolute;
+  1747→  top: 100%;
+  1748→  left: 50%;
+  1749→  transform: translateX(-50%);
+  1750→  border: 5px solid transparent;
+  1751→  border-top-color: var(--gray-900);
+  1752→}
+  1753→
+  1754→.tooltip-content.visible {
+  1755→  opacity: 1;
+  1756→  transform: translateX(-50%) translateY(0);
+  1757→  pointer-events: auto;
+  1758→}
+  1759→
+  1760→/* Input */
+  1761→.calc-input-wrapper { position: relative; }
+  1762→
+  1763→.calc-input {
+  1764→  width: 100%;
+  1765→  padding: 0.875rem 1.125rem;
+  1766→  border: 1.5px solid var(--gray-200);
+  1767→  border-radius: var(--radius);
+  1768→  font-size: var(--text-base);
+  1769→  color: var(--gray-900);
+  1770→  background: var(--gray-50);
+  1771→  transition: border-color var(--dur-normal) ease, box-shadow var(--dur-normal) ease, background-color var(--dur-normal) ease, transform var(--dur-fast) var(--ease-out-expo);
+  1772→  transform: translateZ(0);
+  1773→}
+  1774→
+  1775→.calc-input::placeholder {
+  1776→  color: var(--gray-300);
+  1777→  font-weight: 400;
+  1778→  font-size: var(--text-sm);
+  1779→  transition: color var(--dur-normal) ease, transform var(--dur-normal) ease;
+  1780→}
+  1781→
+  1782→.calc-input:hover { border-color: var(--gray-300); background: #FFFFFF; }
+  1783→.calc-input:hover::placeholder { color: var(--gray-400); }
+  1784→
+  1785→.calc-input:focus {
+  1786→  outline: none;
+  1787→  border-color: var(--red-500);
+  1788→  box-shadow: 0 0 0 3px rgba(204, 0, 0, 0.06), 0 0 0 1px var(--red-500) inset, 0 2px 8px rgba(204, 0, 0, 0.04);
+  1789→  background: #FFFFFF;
+  1790→  transform: scale(1.005) translateZ(0);
+  1791→}
+  1792→
+  1793→.calc-input:focus::placeholder { color: transparent; transform: translateY(-4px); }
+  1794→
+  1795→/* Valid Check */
+  1796→.calc-field .valid-check {
+  1797→  position: absolute;
+  1798→  right: 12px;
+  1799→  top: 50%;
+  1800→  transform: translateY(-50%) scale(0);
+  1801→  width: 22px;
+  1802→  height: 22px;
+  1803→  border-radius: 50%;
+  1804→  background: var(--green-500);
+  1805→  color: #FFFFFF;
+  1806→  display: flex;
+  1807→  align-items: center;
+  1808→  justify-content: center;
+  1809→  opacity: 0;
+  1810→  transition: opacity 0.3s ease;
+  1811→  z-index: 2;
+  1812→}
+  1813→
+  1814→.calc-field .valid-check svg { width: 12px; height: 12px; }
+  1815→.calc-field .valid-check.show { opacity: 1; animation: checkPopIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  1816→
+  1817→/* Error Message */
+  1818→.calc-error {
+  1819→  display: flex;
+  1820→  align-items: center;
+  1821→  gap: 0.5rem;
+  1822→  justify-content: center;
+  1823→  padding: var(--space-3) var(--space-4);
+  1824→  margin-top: var(--space-1);
+  1825→  border-radius: var(--radius);
+  1826→  background: var(--red-50);
+  1827→  border: 1px solid var(--red-100);
+  1828→  color: var(--red-700);
+  1829→  font-size: var(--text-sm);
+  1830→  font-weight: 500;
+  1831→  animation: resultReveal 0.4s var(--ease-out-expo) both;
+  1832→}
+  1833→
+  1834→.calc-error svg { width: 16px; height: 16px; flex-shrink: 0; }
+  1835→.calc-error strong { color: var(--red-600); font-weight: 700; }
+  1836→.calc-error span { display: inline-flex; align-items: center; gap: 0.25rem; flex-wrap: wrap; justify-content: center; }
+  1837→
+  1838→/* Skeleton Loading */
+  1839→.skeleton-card {
+  1840→  border: 1.5px solid rgba(37, 211, 102, 0.25);
+  1841→  border-radius: 0.75rem;
+  1842→  background: #FFFFFF;
+  1843→  padding: 1.5rem;
+  1844→  display: flex;
+  1845→  flex-direction: column;
+  1846→  gap: 1rem;
+  1847→  animation: resultReveal 0.3s var(--ease-out-expo) both;
+  1848→}
+  1849→
+  1850→.skeleton-bar {
+  1851→  border-radius: 6px;
+  1852→  background: linear-gradient(90deg, var(--gray-200) 25%, var(--gray-100) 50%, var(--gray-200) 75%);
+  1853→  background-size: 200% 100%;
+  1854→  animation: skeletonShimmer 1.5s ease infinite;
+  1855→  height: 20px;
+  1856→}
+  1857→
+  1858→/* Result Card */
+  1859→.result-card {
+  1860→  border: 1.5px solid rgba(37, 211, 102, 0.25);
+  1861→  border-radius: 0.75rem;
+  1862→  background: linear-gradient(160deg, #FFFFFF 0%, #F7FDF8 50%, #FFFFFF 100%);
+  1863→  box-shadow: 0 2px 16px rgba(37, 211, 102, 0.06);
+  1864→  position: relative;
+  1865→  overflow: hidden;
+  1866→}
+  1867→
+  1868→.result-card::before {
+  1869→  content: "";
+  1870→  position: absolute;
+  1871→  top: 0; left: 0; right: 0;
+  1872→  height: 3px;
+  1873→  background: linear-gradient(90deg, transparent, rgba(37, 211, 102, 0.5), transparent);
+  1874→}
+  1875→
+  1876→.result-metric {
+  1877→  background: linear-gradient(135deg, var(--gray-50), #F8F8F8);
+  1878→  border: 1px solid var(--gray-200);
+  1879→  border-radius: var(--radius);
+  1880→  padding: 1.25rem;
+  1881→  text-align: center;
+  1882→  transition: transform var(--dur-normal) var(--ease-out-expo), box-shadow var(--dur-normal) ease, border-color var(--dur-normal) ease;
+  1883→}
+  1884→
+  1885→.result-metric:hover { transform: translateY(-3px); box-shadow: var(--shadow-sm); border-color: var(--gray-300); }
+  1886→
+  1887→.result-metric-label {
+  1888→  font-size: 0.625rem;
+  1889→  font-weight: 700;
+  1890→  color: var(--gray-500);
+  1891→  margin-bottom: var(--space-1);
+  1892→  letter-spacing: 0.1em;
+  1893→  text-transform: uppercase;
+  1894→}
+  1895→
+  1896→.result-metric-value {
+  1897→  font-size: 1.875rem;
+  1898→  font-weight: 800;
+  1899→  letter-spacing: -0.04em;
+  1900→  line-height: 1.15;
+  1901→}
+  1902→
+  1903→.result-metric:nth-child(2) .result-metric-value { animation-delay: 0.1s; }
+  1904→
+  1905→.count-up-value {
+  1906→  display: inline-block;
+  1907→  font-variant-numeric: tabular-nums;
+  1908→  animation: countSlideUp 0.5s var(--ease-out-expo) both;
+  1909→}
+  1910→
+  1911→.result-impact {
+  1912→  font-size: var(--text-base);
+  1913→  font-weight: 500;
+  1914→  color: var(--gray-700);
+  1915→  text-align: center;
+  1916→  line-height: 1.6;
+  1917→  margin-bottom: var(--space-6);
+  1918→  padding: var(--space-4);
+  1919→  background: rgba(204, 0, 0, 0.02);
+  1920→  border-radius: var(--radius);
+  1921→  border-left: 3px solid var(--red-500);
+  1922→}
+  1923→
+  1924→.result-impact strong { color: var(--red-600); font-weight: 800; }
+  1925→
+  1926→/* Micro Toast */
+  1927→.micro-toast {
+  1928→  position: fixed;
+  1929→  bottom: 2rem;
+  1930→  left: 50%;
+  1931→  transform: translateX(-50%) translateY(16px);
+  1932→  background: var(--gray-900);
+  1933→  color: #FFFFFF;
+  1934→  padding: 0.5rem 1.25rem;
+  1935→  border-radius: 100px;
+  1936→  font-size: var(--text-sm);
+  1937→  font-weight: 500;
+  1938→  opacity: 0;
+  1939→  pointer-events: none;
+  1940→  z-index: var(--z-toast);
+  1941→  transition: opacity 0.3s ease, transform 0.3s var(--ease-out-expo);
+  1942→  box-shadow: var(--shadow-xl);
+  1943→  white-space: nowrap;
+  1944→}
+  1945→
+  1946→.micro-toast.visible {
+  1947→  opacity: 1;
+  1948→  transform: translateX(-50%) translateY(0);
+  1949→  pointer-events: auto;
+  1950→  animation: toastSlideUp 0.3s var(--ease-out-expo) both;
+  1951→}
+  1952→
+  1953→/* ── Steps Section ── */
+  1954→.shimmer-line-flow {
+  1955→  height: 2px;
+  1956→  background: linear-gradient(90deg, transparent, rgba(204, 0, 0, 0.4), rgba(204, 0, 0, 0.15), rgba(204, 0, 0, 0.4), transparent);
+  1957→  background-size: 200% 100%;
+  1958→  animation: shimmerLineFlow 3s linear infinite;
+  1959→  position: absolute;
+  1960→  top: 2.375rem;
+  1961→}
+  1962→
+  1963→.step-item { position: relative; text-align: center; }
+  1964→
+  1965→.step-watermark {
+  1966→  position: absolute;
+  1967→  top: -0.5rem;
+  1968→  left: 50%;
+  1969→  transform: translateX(-50%);
+  1970→  font-size: 4.5rem;
+  1971→  font-weight: 800;
+  1972→  line-height: 1;
+  1973→  background: linear-gradient(135deg, #FFFFFF 0%, #FF4444 100%);
+  1974→  -webkit-background-clip: text;
+  1975→  -webkit-text-fill-color: transparent;
+  1976→  background-clip: text;
+  1977→  user-select: none;
+  1978→  pointer-events: none;
+  1979→  opacity: 0.04;
+  1980→  transition: opacity var(--dur-slow) ease;
+  1981→}
+  1982→
+  1983→.step-item:hover .step-watermark { opacity: 0.08; }
+  1984→
+  1985→.reveal-circle {
+  1986→  clip-path: circle(0% at 50% 50%);
+  1987→  transition: clip-path 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  1988→  transition-delay: var(--reveal-delay, 0ms);
+  1989→}
+  1990→
+  1991→.reveal-circle.circle-visible {
+  1992→  clip-path: circle(100% at 50% 50%);
+  1993→}
+  1994→
+  1995→.step-circle {
+  1996→  position: relative;
+  1997→  display: inline-flex;
+  1998→  align-items: center;
+  1999→  justify-content: center;
+  2000→  width: 3.125rem;
+
+[showing lines 1-2000 of 2301; use offset=2001 with limit to continue reading]

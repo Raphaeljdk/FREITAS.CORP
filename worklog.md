@@ -225,3 +225,86 @@ Stage Summary:
 - 6 service cards in responsive grid (1 col mobile, 2 col tablet, 3 col desktop)
 - 3 WhatsApp CTA buttons with specific messages for each service type
 - All lint checks pass, no compilation errors
+
+---
+Task ID: 3-b
+Agent: Features Agent
+Task: Add Noto Serif JP + Inter fonts and Study AI showcase section
+
+Work Log:
+- Replaced Geist + Geist_Mono font imports in layout.tsx with Noto_Serif_JP and Inter from next/font/google
+- Updated Noto Serif JP with weight ["700"] and display "swap" configuration
+- Updated Inter with display "swap" configuration
+- Changed body className to use notoSerif.variable and inter.variable
+- Updated globals.css @theme inline: --font-sans now points to var(--font-inter), --font-mono now points to var(--font-inter)
+- Added --color-fc-washi: #F8F6F0 to the Tailwind theme color variables
+- Added "Projetos" nav link with href="#projetos" to NAV_LINKS array
+- Added Brain, Sparkles, ExternalLink to lucide-react imports in page.tsx
+- Added PROJECT_SHOWCASE constant with Study AI project data (title, tagline, description, features, tech, stats)
+- Created ProjectShowcaseSection component with: launch badge, hero card with description/stats/tech badges, 4-column feature grid, CTA button
+- Added comprehensive CSS styles for project showcase section in globals.css
+- Responsive breakpoints: 1col mobile, 2col sm/md, 4col lg for features grid
+- Inserted ProjectShowcaseSection between ServicesSection and CalculatorSection in page render
+- ESLint passed with zero errors
+- Dev server compiled successfully
+
+Stage Summary:
+- Fonts updated from Geist/Geist_Mono to Noto Serif JP (weight 700) + Inter
+- New Study AI project showcase section added with washi paper background (#F8F6F0)
+- Navigation updated with Projetos link
+- All styles use existing design system variables (--red-500, --fc-gray-border, --dur-normal, etc.)
+- Zero lint errors, dev server compiling successfully
+
+---
+Task ID: 3-a
+Agent: CSS Redesign Agent
+Task: Apply Shogun Digital design system to globals.css
+
+Work Log:
+- Read complete globals.css (2301 lines) to understand all existing tokens, animations, components, and responsive breakpoints
+- Rewrote entire file with Shogun Digital design identity while preserving all 22+ keyframe animations, component structures, and responsive breakpoints
+- Color tokens replaced: gray scale → warm washi grays (#F8F6F0 through #1A1A1A), red → cinnabar red (#D93838 family)
+- Added 3 new color tokens: --gold-500 (#F2C14E), --blue-500 (#2B5B84), --blue-400 (#3A7AAF), --blue-100 (#E0EDF6)
+- Shadows replaced: soft multi-layer → sharp sumi-ink style (single-layer, higher opacity, longer blur)
+- Background: #FFFFFF → #F8F6F0 (washi paper), no pure white anywhere
+- Hero: #080808 → #1A1A1A (warm dark sumi-ink), cursor glow changed from red to gold
+- Gradient text: white→red → washi→gold
+- Nav links: red underline → gold underline
+- Buttons: btn-primary uses cinnabar red, btn-outline uses deep black (#1A1A1A)
+- Section headings: added var(--font-noto-serif) for serif typography, letter-spacing: -0.5px
+- Body text: line-height 1.8, min 1.125rem (18px)
+- Labels: weight 500, uppercase, letter-spacing 0.08em, 0.75rem
+- Borders: gray references → rgba(0,0,0,0.06) for subtle borders
+- Card hover borders: rgba(204,0,0,...) → rgba(0,0,0,...) or gold accents
+- Service card shimmer: red gradient → gold gradient
+- Stat suffix: red → gold
+- Social buttons: red hover → gold hover
+- Footer gradient line: red → gold
+- Avatar ring: red conic → gold/red conic
+- Step watermarks: white→red → washi→gold
+- Shimmer line flow: red → gold
+- Result annual: red border → gold border
+- Calc intro: red tint → gold tint
+- Tooltip hover: red → gold
+- Scrollbar: red tint → dark sumi-ink tint
+- Selection: red → cinnabar red
+- Added utility classes: .washi-bg, .washi-bg-alt, .washi-texture (with noise SVG pseudo-element at 0.03 opacity), .gold-badge, .blue-link, .sumi-shadow
+- Body noise texture: updated SVG opacity to 0.03
+- Print styles: white → #F8F6F0
+- @theme inline: --color-fc-white → #F8F6F0, --font-sans → var(--font-inter)
+- All rgba(204, 0, 0, ...) references updated to rgba(217, 56, 56, ...)
+- Green-600 kept for social-btn-whatsapp hover (was missing from original tokens)
+- Ran bun run lint: 0 errors
+- Dev server compiled successfully after changes
+
+Stage Summary:
+- globals.css fully rewritten with Shogun Digital design system
+- All 22+ keyframe animations preserved intact
+- All component structures (faq-item, calc-field, service-card, etc.) preserved
+- All responsive breakpoints preserved
+- New utility classes: washi-bg, washi-bg-alt, washi-texture, gold-badge, blue-link, sumi-shadow
+- New color tokens: gold-500, blue-500, blue-400, blue-100
+- Sumi-ink shadow system (sharp, precise, single-layer)
+- Warm gray scale throughout (washi paper aesthetic)
+- Serif headings + Inter body typography
+- Zero lint errors
