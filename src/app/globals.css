@@ -232,7 +232,7 @@
   --shadow-red-lg: 0 8px 32px rgba(217, 56, 56, 0.2), 0 4px 8px rgba(217, 56, 56, 0.1);
   --shadow-whatsapp: 0 4px 16px rgba(37, 211, 102, 0.3), 0 2px 4px rgba(37, 211, 102, 0.15);
 
-  --section-py: clamp(4.5rem, 8vw, 7rem);
+  --section-py: clamp(3.5rem, 6vw, 5.5rem);
 }
 
 /* ════════════════════════════════════════════════════════════════════════════
@@ -769,12 +769,12 @@ input[type="number"] { -moz-appearance: textfield; }
 /* ── Hero Section — Sumi-ink dark with warm tint ── */
 .hero-section {
   position: relative;
-  min-height: 94vh;
+  min-height: 88vh;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 5rem 1.5rem 3rem;
+  padding: 4rem 1.5rem 3rem;
   background: #1A1A1A;
   overflow: hidden;
   contain: layout style paint;
@@ -1295,6 +1295,169 @@ input[type="number"] { -moz-appearance: textfield; }
   font-weight: 400;
   color: var(--gray-600);
   line-height: 1.8;
+}
+
+/* ── Project Showcase Section (Study AI) ── */
+.project-launch-badge {
+  display: inline-block;
+  padding: 0.375rem 1rem;
+  border-radius: 100px;
+  background: rgba(217, 56, 56, 0.08);
+  border: 1px solid rgba(217, 56, 56, 0.12);
+  color: var(--red-500);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+
+.project-tagline {
+  font-family: var(--font-noto-serif);
+  font-size: 1.125rem;
+  color: var(--gray-500);
+  margin: 0.75rem auto 0;
+  max-width: 32rem;
+  line-height: 1.7;
+  font-style: italic;
+}
+
+.project-hero-card {
+  background: #FFFFFF;
+  border: 1px solid var(--gray-200);
+  border-radius: 1rem;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow-md);
+}
+
+.project-hero-content {
+  text-align: center;
+}
+
+.project-description {
+  font-size: 1.0625rem;
+  color: var(--gray-600);
+  line-height: 1.8;
+  margin: 0 0 1.5rem;
+  max-width: 40rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.project-stats-row {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.project-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.project-stat-value {
+  font-family: var(--font-noto-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--red-500);
+}
+
+.project-stat-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--gray-500);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.project-tech-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.project-tech-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 100px;
+  background: var(--gray-100);
+  color: var(--gray-700);
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid rgba(0,0,0,0.04);
+}
+
+.project-features-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+@media (min-width: 640px) {
+  .project-features-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.project-feature-card {
+  background: #FFFFFF;
+  border: 1px solid var(--gray-200);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  transition: transform var(--dur-normal) var(--ease-out-expo), box-shadow var(--dur-normal) ease;
+}
+
+.project-feature-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.project-feature-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  background: rgba(217, 56, 56, 0.06);
+  color: var(--red-500);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+.project-feature-title {
+  font-family: var(--font-noto-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--gray-800);
+  margin: 0 0 0.375rem;
+  letter-spacing: -0.01em;
+}
+
+.project-feature-desc {
+  font-size: 0.875rem;
+  color: var(--gray-500);
+  line-height: 1.7;
+  margin: 0;
+}
+
+.project-cta-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.project-cta-note {
+  font-size: 0.8125rem;
+  color: var(--gray-500);
+  font-weight: 400;
 }
 
 /* ── About Contact Items ── */
@@ -2321,7 +2484,7 @@ input[type="number"] { -moz-appearance: textfield; }
 
 /* ── Content Visibility for below-fold ── */
 @supports (content-visibility: auto) {
-  #calculadora { content-visibility: auto; contain-intrinsic-size: 0 600px; }
+  #calculadora { content-visibility: auto; contain-intrinsic-size: 0 400px; }
 }
 @supports not (content-visibility: auto) {
   #calculadora { contain: layout style paint; }
@@ -2348,11 +2511,11 @@ input[type="number"] { -moz-appearance: textfield; }
    ════════════════════════════════════════════════════════════════════════════ */
 
 @media (max-width: 767px) {
-  :root { --section-py: clamp(3.5rem, 10vw, 5rem); }
-  .hero-section { min-height: 90vh; padding: 4rem 1.25rem 2.5rem; }
-  .service-card { padding: 2rem; }
+  :root { --section-py: clamp(2.5rem, 8vw, 4rem); }
+  .hero-section { min-height: 85vh; padding: 3rem 1.25rem 2rem; }
+  .service-card { padding: 1.5rem; }
   .step-watermark { font-size: 3.5rem; }
-  .calc-card { padding: 1.75rem; }
+  .calc-card { padding: 1.5rem; }
   .calc-progress-dot { width: 24px; height: 24px; }
   .calc-progress-dot-inner { width: 6px; height: 6px; }
   .calc-progress-dot.active .calc-progress-dot-inner { width: 8px; height: 8px; }
@@ -2364,6 +2527,8 @@ input[type="number"] { -moz-appearance: textfield; }
   .hero-particle { display: none; }
   .hero-cursor-glow { display: none; }
   .tooltip-content { max-width: 200px; font-size: 0.6875rem; }
+  .project-hero-card { padding: 1.25rem; }
+  .project-features-grid { gap: 0.75rem; }
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
